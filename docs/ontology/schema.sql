@@ -1,5 +1,5 @@
 -- BYD valuation + event ontology MVP — PostgreSQL 15+ schema
--- Version: 0.2.0 (scoped event/scenario metrics)
+-- Version: 0.3.0 (batch assumption actions)
 -- Source of truth for design: docs/ontology/BYD_valuation_event_mvp.md
 --
 -- Design notes
@@ -35,7 +35,7 @@ create table if not exists ontology_schema_meta (
 );
 
 insert into ontology_schema_meta (key, value)
-values ('schema_version', '0.2.0')
+values ('schema_version', '0.3.0')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
 create table ontology_object_type (
@@ -564,13 +564,13 @@ before insert or update on assumption
 for each row execute function ontology_validate_assumption_target();
 
 -- ---------------------------------------------------------------------------
--- 4. Action audit log (3 MVP actions)
+-- 4. Action audit log (4 action types: single/batch update + approve + publish)
 -- ---------------------------------------------------------------------------
 
 create table ontology_action_log (
     action_id         bigserial primary key,
     action_type       text not null
-                      check (action_type in ('UpdateAssumption', 'ApproveScenario', 'PublishValuation')),
+                      check (action_type in ('UpdateAssumption', 'UpdateAssumptions', 'ApproveScenario', 'PublishValuation')),
     actor             text not null,
     actor_role        text not null check (actor_role in ('analyst', 'approver', 'viewer')),
     input             jsonb not null,

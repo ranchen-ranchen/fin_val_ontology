@@ -17,7 +17,9 @@ Assumptions; old assumptions are referenced through ``supersedes_id``.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -174,6 +176,9 @@ class ActionService:
         reason: str = "",
         demo: bool = False,
         created_at: str | None = None,
+        proposal_id: str | None = None,
+        citations: list[dict[str, Any]] | None = None,
+        agent: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if role not in {"analyst", "approver"}:
             raise PermissionError(f"role {role!r} cannot update assumptions")
@@ -306,6 +311,9 @@ class ActionService:
                 "unit": unit,
                 "reason": reason,
                 "demo": demo,
+                "proposal_id": proposal_id,
+                "citations": citations or [],
+                "agent": _jsonable(agent or {}),
                 "previous_scenario_status": previous_status,
                 "supersedes_id": old["object_id"],
                 "impact": _jsonable(impact),
@@ -335,6 +343,246 @@ class ActionService:
             "impact": impact,
         }
 
+    def update_assumptions_batch(
+        self,
+        scenario_id: str,
+        changes: list[dict[str, Any]],
+        *,
+        actor: str,
+        role: str = "analyst",
+        reason: str = "",
+        demo: bool = False,
+        created_at: str | None = None,
+        batch_id: str | None = None,
+        agent: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Apply multiple assumption changes in one new Scenario version.
+
+        Each change is ``{metric_key, period, value, proposal_id?, citations?,
+        rationale?, falsifier?}``.  All changes are validated before anything is
+        written, so a bad item cannot leave a partially applied batch.
+        """
+        if role not in {"analyst", "approver"}:
+            raise PermissionError(f"role {role!r} cannot update assumptions")
+        if not actor:
+            raise ValueError("actor is required")
+        if not changes:
+            raise ValueError("at least one change is required")
+        timestamp = created_at or _now()
+        scenario = self.store.scenario_by_id.get(scenario_id)
+        if scenario is None:
+            raise KeyError(f"unknown scenario: {scenario_id}")
+        if scenario.get("status") == "superseded":
+            raise ValueError(f"scenario {scenario_id} is superseded")
+        previous_status = scenario.get("status")
+
+        config = copy.deepcopy(scenario.get("drivers") or {})
+        prepared: list[dict[str, Any]] = []
+        seen: set[tuple[str, str]] = set()
+        for index, change in enumerate(changes):
+            if not isinstance(change, dict):
+                raise ValueError(f"change[{index}] must be an object")
+            metric_key = str(change.get("metric_key") or "")
+            period = str(change.get("period") or "")
+            if not metric_key.startswith("driver_"):
+                raise ValueError(
+                    f"change[{index}]: unsupported metric key {metric_key!r}"
+                )
+            if period != "Q4_2026" and not (
+                period.startswith("FY") and period.endswith("E")
+            ):
+                raise ValueError(
+                    f"change[{index}]: unsupported assumption period {period!r}"
+                )
+            key = (metric_key, period)
+            if key in seen:
+                raise ValueError(
+                    f"change[{index}]: duplicate change for {metric_key} {period}"
+                )
+            seen.add(key)
+            old_rows = [
+                row
+                for row in self._scenario_assumptions(scenario_id)
+                if row["metric_key"] == metric_key and row["period"] == period
+            ]
+            if len(old_rows) != 1:
+                raise ValueError(
+                    f"change[{index}]: expected one assumption for "
+                    f"{scenario_id}/{metric_key}/{period}, got {len(old_rows)}"
+                )
+            old = old_rows[0]
+            old_value = float(old["value"])
+            try:
+                new_value = float(change["value"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"change[{index}]: value must be numeric"
+                ) from exc
+            if not math.isfinite(new_value):
+                raise ValueError(f"change[{index}]: value must be finite")
+            citations = change.get("citations")
+            if citations is not None and not isinstance(citations, list):
+                raise ValueError(f"change[{index}]: citations must be a list")
+            unit = str(old["unit"])
+            driver_key = metric_key[len("driver_") :]
+
+            if period == "Q4_2026":
+                section = config.setdefault("q4_2026", {})
+            elif period.startswith("FY") and period.endswith("E"):
+                year = period[2:-1]
+                section = config.setdefault("years", {}).setdefault(year, {})
+            else:
+                raise ValueError(
+                    f"change[{index}]: unsupported assumption period {period!r}"
+                )
+            if driver_key not in section:
+                raise KeyError(
+                    f"change[{index}]: driver {driver_key!r} not present in "
+                    f"{scenario_id} {period}"
+                )
+            section[driver_key] = new_value / 100.0 if unit == "%" else new_value
+            prepared.append(
+                {
+                    "metric_key": metric_key,
+                    "driver": driver_key,
+                    "period": period,
+                    "old_value": old_value,
+                    "new_value": new_value,
+                    "unit": unit,
+                    "supersedes_id": old["object_id"],
+                    "proposal_id": change.get("proposal_id"),
+                    "citations": citations or [],
+                    "rationale": change.get("rationale"),
+                    "falsifier": change.get("falsifier"),
+                }
+            )
+
+        versions = [
+            int(row["scenario_version"])
+            for row in self.store.typed["scenario"]
+            if row["name"] == scenario["name"]
+        ]
+        new_version = max(versions, default=0) + 1
+        new_scenario_id = make_scenario_id(scenario["name"], new_version)
+        label = config.get("label", scenario["name"])
+        new_scenario_obj = _object(
+            new_scenario_id,
+            "Scenario",
+            f"{label}情景 v{new_version}",
+            {
+                "company_id": "company:BYD",
+                "name": scenario["name"],
+                "label": label,
+                "source": "UpdateAssumptions",
+                "supersedes_id": scenario_id,
+            },
+            valid_from=_date(timestamp),
+            known_at=timestamp,
+            recorded_at=timestamp,
+        )
+        new_scenario_row = {
+            "object_id": new_scenario_id,
+            "version": 1,
+            "company_id": "company:BYD",
+            "name": scenario["name"],
+            "scenario_version": new_version,
+            "status": "draft",
+            "as_of": _date(timestamp),
+            "owner": "valuation",
+            "currency": "CNY",
+            "drivers": _jsonable(config),
+            "approved_by": None,
+            "approved_at": None,
+            "supersedes_id": scenario_id,
+        }
+        supersedes = {
+            (row["metric_key"], row["period"]): row["object_id"]
+            for row in self._scenario_assumptions(scenario_id)
+        }
+        (
+            assumption_objects,
+            assumption_rows,
+            assumption_links,
+            _,
+        ) = build_assumptions_for_scenario(
+            new_scenario_row,
+            self.driver_registry,
+            timestamp,
+            target_objects=self._driver_targets(),
+            supersedes=supersedes,
+            create_targets=False,
+        )
+        base = self.store.scenario_rollforward(scenario_id)
+        changed = self.store.scenario_rollforward_config(
+            scenario["name"],
+            config,
+            scenario_id=new_scenario_id,
+            label=label,
+        )
+        impact: dict[str, Any] = {}
+        for period_key in ("FY2027E", "FY2030E"):
+            base_period = base["periods"][period_key]
+            new_period = changed["periods"][period_key]
+            impact[period_key] = {
+                "base_net_profit_parent_yi": base_period["net_profit_parent_yi"],
+                "new_net_profit_parent_yi": new_period["net_profit_parent_yi"],
+                "delta_net_profit_parent_yi": new_period["net_profit_parent_yi"]
+                - base_period["net_profit_parent_yi"],
+                "base_value_at_exit_pe": base_period["value_at_exit_pe"],
+                "new_value_at_exit_pe": new_period["value_at_exit_pe"],
+                "delta_value_at_exit_pe": new_period["value_at_exit_pe"]
+                - base_period["value_at_exit_pe"],
+            }
+
+        if not batch_id:
+            seed = "|".join(
+                sorted(str(row.get("proposal_id") or "") for row in prepared)
+            )
+            if not seed.strip("|"):
+                seed = f"{scenario_id}|{timestamp}"
+            batch_id = "batch:" + hashlib.sha1(seed.encode("utf-8")).hexdigest()[:12]
+        action = {
+            "action_type": "UpdateAssumptions",
+            "actor": actor,
+            "actor_role": role,
+            "input": {
+                "scenario_id": scenario_id,
+                "new_scenario_id": new_scenario_id,
+                "batch_id": batch_id,
+                "changes": prepared,
+                "reason": reason,
+                "demo": demo,
+                "previous_scenario_status": previous_status,
+                "agent": _jsonable(agent or {}),
+                "impact": _jsonable(impact),
+            },
+            "output_object_id": new_scenario_id,
+            "status": "succeeded",
+            "reason": reason or None,
+            "created_at": timestamp,
+        }
+        self._mark_scenario_superseded(scenario)
+        self.action_log.append(action)
+        self.action_objects.extend([new_scenario_obj, *assumption_objects])
+        self.action_links.extend(assumption_links)
+        self.action_scenarios.append(new_scenario_row)
+        self.action_assumptions.extend(assumption_rows)
+        self.store.objects.extend([new_scenario_obj, *assumption_objects])
+        self.store.links.extend(assumption_links)
+        self.store.typed["scenario"].append(new_scenario_row)
+        self.store.typed["assumption"].extend(assumption_rows)
+        self.store.action_log.append(action)
+        self.store._reindex()
+        self._write()
+        return {
+            "action": action,
+            "new_scenario_id": new_scenario_id,
+            "batch_id": batch_id,
+            "change_count": len(prepared),
+            "assumption_count": len(assumption_rows),
+            "impact": impact,
+        }
+
     def approve_scenario(
         self,
         scenario_id: str,
@@ -343,6 +591,8 @@ class ActionService:
         role: str = "approver",
         reason: str = "",
         created_at: str | None = None,
+        batch_id: str | None = None,
+        agent: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if role != "approver":
             raise PermissionError(f"role {role!r} cannot approve scenarios")
@@ -379,6 +629,8 @@ class ActionService:
                 "previous_status": old_status,
                 "new_status": "approved",
                 "reason": reason,
+                "batch_id": batch_id,
+                "agent": _jsonable(agent or {}),
             },
             "output_object_id": scenario_id,
             "status": "succeeded",
@@ -399,6 +651,8 @@ class ActionService:
         role: str = "approver",
         reason: str = "",
         created_at: str | None = None,
+        batch_id: str | None = None,
+        agent: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if role != "approver":
             raise PermissionError(f"role {role!r} cannot publish valuations")
@@ -442,6 +696,8 @@ class ActionService:
                 "previous_status": old_status,
                 "new_status": "published",
                 "reason": reason,
+                "batch_id": batch_id,
+                "agent": _jsonable(agent or {}),
             },
             "output_object_id": valuation_id,
             "status": "succeeded",
@@ -463,6 +719,8 @@ class ActionService:
         reason: str = "",
         created_at: str | None = None,
         exit_pe: float = 15.0,
+        batch_id: str | None = None,
+        agent: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Create and publish an immutable valuation snapshot for a scenario.
 
@@ -648,6 +906,8 @@ class ActionService:
                 "price": price,
                 "shares": shares,
                 "reason": reason,
+                "batch_id": batch_id,
+                "agent": _jsonable(agent or {}),
             },
             "output_object_id": valuation_id,
             "status": "succeeded",
@@ -678,18 +938,39 @@ class ActionService:
         *,
         actor: str,
         role: str = "analyst",
-        reason: str = "rollback last UpdateAssumption",
+        reason: str = "rollback last assumption update",
         created_at: str | None = None,
     ) -> dict[str, Any]:
         updates = [
             action
             for action in self.action_log
-            if action.get("action_type") == "UpdateAssumption"
+            if action.get("action_type") in {"UpdateAssumption", "UpdateAssumptions"}
         ]
         if not updates:
-            raise ValueError("no UpdateAssumption action to roll back")
+            raise ValueError("no UpdateAssumption(s) action to roll back")
         last = updates[-1]
         payload = last.get("input") or {}
+        if last.get("action_type") == "UpdateAssumptions":
+            changes = [
+                {
+                    "metric_key": change["metric_key"],
+                    "period": change["period"],
+                    "value": change["old_value"],
+                    "citations": change.get("citations") or [],
+                    "rationale": "rollback of batch " + str(payload.get("batch_id")),
+                    "falsifier": "n/a: rollback",
+                }
+                for change in reversed(payload.get("changes") or [])
+            ]
+            return self.update_assumptions_batch(
+                payload["new_scenario_id"],
+                changes,
+                actor=actor,
+                role=role,
+                reason=reason,
+                created_at=created_at,
+                agent={"agent_id": "rollback"},
+            )
         return self.update_assumption(
             payload["new_scenario_id"],
             payload["metric_key"],

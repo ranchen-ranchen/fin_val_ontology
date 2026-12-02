@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from finval.ontology.mapping import COMPANY_CODE, MigrationBundle, build_bundle
 from finval.paths import DATA_DIR
 
-SCHEMA_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.3.0"
 
 
 def _jsonl(path: Path, rows: Iterable[dict[str, Any]], sort_key) -> int:
@@ -70,7 +70,7 @@ def write_bundle(bundle: MigrationBundle, out_dir: str | Path) -> dict[str, Any]
     manifest = {
         "company": bundle.company_code,
         "schema_version": SCHEMA_VERSION,
-        "ontology_bundle_version": "0.2.0",
+        "ontology_bundle_version": "0.3.0",
         "metric_registry_version": bundle.metric_registry_version,
         "scenario_driver_registry_version": bundle.driver_registry_version,
         "generated_at": bundle.generated_at,

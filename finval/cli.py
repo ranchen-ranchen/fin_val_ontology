@@ -12,6 +12,22 @@ def _company(args: argparse.Namespace) -> str:
     return str(args.company).zfill(6)
 
 
+def _print_json(payload) -> None:
+    import json
+
+    from finval.serialization import to_jsonable
+
+    print(
+        json.dumps(
+            to_jsonable(payload),
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+            allow_nan=False,
+        )
+    )
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     from finval.filings.catalog import fetch_company
 
@@ -86,22 +102,40 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     code = _company(args)
     ds = load_dataset(code)
     m = metrics_table(ds)
+    diagnostics = build_diagnostics(ds)
+    if args.json:
+        _print_json({"company": code, "metrics": m, "diagnostics": diagnostics})
+        return 0
     cols = ["period", "revenue", "revenue_growth", "gross_margin", "operating_margin", "net_margin", "roic_ex_cash", "dio", "ccc", "ocf", "capex", "net_debt"]
     print(m[cols].to_string(index=False))
     print()
-    for item in build_diagnostics(ds):
+    for item in diagnostics:
         print(f"[{item['severity']}] {item['title']}")
     return 0
 
 
 def cmd_forecast(args: argparse.Namespace) -> int:
-    from finval.model.forecast import forecast_scenario, forecast_tables
+    from finval.agent.overrides import load_override_file, resolve_overrides
+    from finval.model.forecast import forecast_scenario, forecast_tables, load_scenario
     from finval.normalize.dataset import load_dataset
 
     code = _company(args)
     ds = load_dataset(code)
-    result = forecast_scenario(ds, args.scenario)
+    overrides = load_override_file(args.overrides) if args.overrides else None
+    config, applied = resolve_overrides(load_scenario(args.scenario), overrides)
+    result = forecast_scenario(ds, args.scenario, config=config)
     tables = forecast_tables(result, ds)
+    if args.json:
+        _print_json(
+            {
+                "company": code,
+                "scenario": result["scenario"],
+                "label": result["label"],
+                "overrides_applied": applied,
+                "tables": tables,
+            }
+        )
+        return 0
     print(f"scenario: {result['scenario']} ({result['label']})")
     cols = ["period", "revenue", "gross_margin", "operating_margin", "net_profit_parent", "free_cash_flow"]
     df = tables["is"][["period", "revenue", "gross_margin", "operating_margin", "net_profit_parent"]].copy()
@@ -136,9 +170,14 @@ def cmd_fetch_prices(args: argparse.Namespace) -> int:
 
 
 def cmd_valuation(args: argparse.Namespace) -> int:
+    code = _company(args)
+    if args.json:
+        from finval.analysis.valuation import build_valuation
+
+        _print_json({"company": code, "valuation": build_valuation(code)})
+        return 0
     from finval.report.build import build_valuation_report
 
-    code = _company(args)
     out = build_valuation_report(code)
     print(f"run_id: {out['run_id']}")
     print(f"markdown: {out['markdown']}")
@@ -147,9 +186,16 @@ def cmd_valuation(args: argparse.Namespace) -> int:
 
 
 def cmd_valuation_history(args: argparse.Namespace) -> int:
+    code = _company(args)
+    if args.json:
+        from finval.analysis.valuation_history import build_valuation_history
+
+        _print_json(
+            {"company": code, "valuation_history": build_valuation_history(code)}
+        )
+        return 0
     from finval.report.build import build_valuation_history_report
 
-    code = _company(args)
     out = build_valuation_history_report(code)
     print(f"run_id: {out['run_id']}")
     print(f"markdown: {out['markdown']}")
@@ -340,11 +386,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     analyze = sub.add_parser("analyze", help="historical metrics and diagnostics")
     analyze.add_argument("--company", default="002594")
+    analyze.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     analyze.set_defaults(func=cmd_analyze)
 
     forecast = sub.add_parser("forecast", help="run a three-statement scenario")
     forecast.add_argument("--company", default="002594")
     forecast.add_argument("--scenario", default="base", choices=["base", "bear", "bull"])
+    forecast.add_argument(
+        "--overrides",
+        default=None,
+        help="JSON/YAML file with nested scenario config or a flat driver list",
+    )
+    forecast.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     forecast.set_defaults(func=cmd_forecast)
 
     lagged = sub.add_parser("lagged", help="build the physical/contractual lag report")
@@ -353,12 +406,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     valuation = sub.add_parser("valuation", help="build the multiples valuation report")
     valuation.add_argument("--company", default="002594")
+    valuation.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     valuation.set_defaults(func=cmd_valuation)
 
     valuation_history = sub.add_parser(
         "valuation-history", help="build the semi-annual valuation / event study report"
     )
     valuation_history.add_argument("--company", default="002594")
+    valuation_history.add_argument(
+        "--json", action="store_true", help="emit machine-readable JSON"
+    )
     valuation_history.set_defaults(func=cmd_valuation_history)
 
     dashboard = sub.add_parser(

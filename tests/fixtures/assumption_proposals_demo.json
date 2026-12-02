@@ -1,0 +1,168 @@
+{
+  "company": "002594",
+  "scenario": "base",
+  "filing_id": "h1_2026",
+  "source": "hand-authored demo for offline validation/evaluation (H1 + Q3 2026)",
+  "proposals": [
+    {
+      "driver": "driver_auto_gross_margin",
+      "period": "FY2027E",
+      "value": 22.0,
+      "unit": "%",
+      "rationale": "2026H1 汽车、汽车相关产品及其他产品毛利率为 22.33%，高于基准 FY2027E 的 21.5%；考虑出口占比提升，假设小幅上调至 22.0%。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 26,
+          "quote": "汽车、汽车相关产品及其他产品 275,341,358,000.00 213,863,297,000.00 22.33%"
+        }
+      ],
+      "falsifier": "若 2026H2 汽车分部毛利率低于 20%，或 2027 年价格战导致 ASP 下降超过 3%，则该假设证伪。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_rnd_pct",
+      "period": "FY2027E",
+      "value": 6.0,
+      "unit": "%",
+      "rationale": "2026H1 研发投入 288.6 亿元，同比下降 6.54%；假设研发费用率从基准 6.3% 小幅回落至 6.0%。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 25,
+          "quote": "研发投入 28,860,958,000.00 30,880,339,000.00 -6.54%"
+        }
+      ],
+      "falsifier": "若公司重新加大研发投入，研发费用率连续两个季度高于 7%，则该假设证伪。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_dio",
+      "period": "FY2027E",
+      "value": 110,
+      "unit": "天",
+      "rationale": "2026H1 末存货 1,899.9 亿元，较年初 1,384.2 亿元明显上升；假设库存周转逐步改善，FY2027E 存货天数回落至 110 天。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 65,
+          "quote": "存货 7 189,990,772 138,420,580"
+        }
+      ],
+      "falsifier": "若存货天数连续两个季度高于 130 天，或终端销量连续两个月低于 35 万辆，则该假设证伪。",
+      "confidence": "low"
+    },
+    {
+      "driver": "driver_volume_growth",
+      "period": "FY2027E",
+      "value": 4.0,
+      "unit": "%",
+      "rationale": "2026H1 销量逐月回升，海外市场仍是主要增量；维持基准 4% 的 FY2027E 销量增速。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 15,
+          "quote": "助力销量实现逐月回升态势"
+        }
+      ],
+      "falsifier": "若 2026H2 月度销量连续三个月同比负增长，则该假设证伪。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_capex_pct_revenue",
+      "period": "FY2028E",
+      "value": 12.0,
+      "unit": "%",
+      "rationale": "2026H1 购建长期资产支付现金 447.0 亿元，同比下降；假设 FY2028E 资本开支强度从基准 12% 维持不变。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 71,
+          "quote": "购建固定资产、无形资产和其他长期资产支付的现金 44,703,066 80,524,516"
+        }
+      ],
+      "falsifier": "若公司宣布新一轮大规模产能扩张，资本开支/收入连续两年高于 15%，则该假设证伪。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_electronics_gross_margin",
+      "period": "FY2027E",
+      "value": 5.0,
+      "unit": "%",
+      "rationale": "2026H1 日用电子器件制造业毛利率 5.04%，低于基准 FY2027E 的 5.5%；假设电子业务毛利率小幅回落至 5.0%。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 26,
+          "quote": "日用电子器件制造业 69,404,994,000.00 65,907,931,000.00 5.04%"
+        }
+      ],
+      "falsifier": "若电子业务毛利率连续两个季度高于 6%，或 AI 终端订单显著放量，则该假设可能偏保守。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_selling_pct",
+      "period": "FY2027E",
+      "value": 3.5,
+      "unit": "%",
+      "rationale": "2026H1 销售费用 125.2 亿元、同比基本持平；假设销售费用率从基准 3.6% 小幅降至 3.5%。",
+      "citations": [
+        {
+          "filing_id": "h1_2026",
+          "page": 25,
+          "quote": "销售费用 12,523,014,000.00 12,410,973,000.00 0.90%"
+        }
+      ],
+      "falsifier": "若海外渠道扩张导致销售费用率连续两个季度高于 4%，则该假设证伪。",
+      "confidence": "medium"
+    },
+    {
+      "driver": "driver_dso",
+      "period": "Q4_2026",
+      "value": 30,
+      "unit": "天",
+      "rationale": "2026Q3 末应收账款 564.7 亿元，较年初增长 52.61%，主要由海外汽车业务增加；假设 Q4 回款改善，DSO 从 32 天降至 30 天。",
+      "citations": [
+        {
+          "filing_id": "q3_2026",
+          "page": 3,
+          "quote": "应收账款 56,472,621,000.00 37,004,685,000.00 52.61% 主要是海外汽车业务增加所致"
+        }
+      ],
+      "falsifier": "若应收账款增速继续高于收入增速，DSO 高于 35 天，则该假设证伪。",
+      "confidence": "low"
+    },
+    {
+      "driver": "driver_dio",
+      "period": "Q4_2026",
+      "value": 118,
+      "unit": "天",
+      "rationale": "2026Q3 末存货 2,215.8 亿元，较年初增长 60.08%，公司解释为海外业务备货；假设 Q4 备货节奏边际放缓，DIO 从 120 天降至 118 天。",
+      "citations": [
+        {
+          "filing_id": "q3_2026",
+          "page": 3,
+          "quote": "存货 221,577,509,000.00 138,420,580,000.00 60.08% 主要是海外汽车业务增长"
+        }
+      ],
+      "falsifier": "若 Q4 存货继续环比上升，DIO 高于 130 天，则该假设证伪。",
+      "confidence": "low"
+    },
+    {
+      "driver": "driver_contract_liability_days",
+      "period": "Q4_2026",
+      "value": 50,
+      "unit": "天",
+      "rationale": "2026Q3 末合同负债 929.5 亿元，较年初增长 80.58%，主要是汽车业务预收款增加；假设 Q4 合同负债天数从 45 天升至 50 天。",
+      "citations": [
+        {
+          "filing_id": "q3_2026",
+          "page": 3,
+          "quote": "合同负债 92,946,398,000.00 51,471,055,000.00 80.58% 主要是汽车业务预收款增加所致"
+        }
+      ],
+      "falsifier": "若合同负债连续两个季度下降，或预收款天数低于 40 天，则该假设证伪。",
+      "confidence": "medium"
+    }
+  ]
+}

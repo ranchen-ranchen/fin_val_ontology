@@ -1,12 +1,14 @@
 # LLM 与 API Key 安全检查
 
-- 检查日期：2026-12-01
+- 检查日期：2026-12-02（Phase 1 更新）
 - 范围：`finval/`、`config/`、`tests/`、`tools/`、`README.md`、`.env.example`
-- 方法：源码检索、依赖检查、环境变量名检查、产物抽样检查、运行 stub 测试
+- 方法：源码检索、依赖检查、环境变量名检查、产物抽样检查、离线测试（不调用外部模型）
 
-> 结论：**当前项目不会在分析、估值、报告、本体迁移、API 服务中调用 LLM。**
-> 仅存在一个未接入的 `finval/llm/proposal.py` stub；默认调用会直接抛
-> `NotImplementedError`，不会发起网络请求。
+> 结论：**默认流程仍不调用 LLM。** Phase 1 新增了显式启用的假设编译器：
+> 只有 `ENABLE_LLM=1` + `DEEPSEEK_API_KEY` + 命令显式
+> `--allow-data-egress` 才会把公开财报文本发送到外部模型。默认分析、估值、
+> 报告、本体迁移和本地 API 均不导入/调用 `finval.llm`。测试使用注入的 fake
+> client 或离线引用核验，不访问网络。
 
 ---
 
@@ -14,23 +16,28 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `finval/` 中导入 OpenAI/Anthropic/DeepSeek/LangChain 等 SDK | 无 |
+| `finval/` 中导入 OpenAI/Anthropic/DeepSeek/LangChain 等 SDK | 无；`finval/llm/client.py` 只用标准库 `urllib` |
 | `pyproject.toml` 声明 LLM SDK | 无 |
-| CLI 是否有 LLM 子命令 | 无（17 个子命令，均为数据/分析/本体操作） |
-| `propose_assumptions` 调用点 | 只有函数定义本身，无调用方 |
-| `finval/llm/__init__.py` | 空文件，不导入 stub |
+| CLI 是否有 LLM 子命令 | 有：`python -m finval.agent.assumptions propose/validate/evaluate/apply`；`propose` 默认禁用 |
+| `propose_assumptions` 调用点 | `finval/agent/assumptions.py::cmd_propose`，需显式启用 |
 | 默认分析/估值/报告/本体流程 | 不导入 `finval.llm` |
-| 测试是否调用 LLM | 无；新增测试只验证 stub 抛异常和 key 脱敏 |
+| 测试是否调用 LLM | 无；使用注入 fake client、离线 PDF 引用核验 |
 
 `finval/llm/proposal.py` 的实际行为：
 
-- `config_from_env()` 读取 `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL`；
-- `propose_assumptions(..., client=None)` 构造配置后直接抛 `NotImplementedError`；
-- 只有当调用方显式传入一个 OpenAI-compatible `client` 时，才会执行
-  `client.chat.completions.create(...)`；
-- 当前项目没有任何地方传入这个 `client`。
+- `config_from_env()` 读取 `ENABLE_LLM` / `DEEPSEEK_API_KEY` /
+  `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` / timeout / retry；
+- `LLMConfig` 把 `base_url` 限制在 `https://api.deepseek.com`（含 `/v1`）；
+- `propose_assumptions(..., client=None)` 只有在 `ENABLE_LLM=1`、key 存在且
+  `allow_data_egress=True` 时才创建 `OpenAICompatibleClient`；否则抛
+  `NotImplementedError`（未启用）或 `PermissionError`（未同意外发）；
+- 显式传入 fake/OpenAI-compatible `client` 时不发起隐式网络调用；
+- `propose_assumptions` 只解析 JSON 提案；schema、driver/unit/range 和 PDF
+  引用核验在 `finval/llm/validation.py` / `finval/llm/citations.py` 中完成；
+- 写回只经过 `finval/agent/assumptions.py::cmd_apply`，且必须显式
+  `--approve` 和 actor；LLM 本身没有工具、文件写权限或发布权限。
 
-因此：**LLM 是预留接口，不是运行路径。**
+因此：**LLM 是显式启用、默认关闭的提议路径；确定性引擎仍是唯一计算源。**
 
 ---
 
@@ -66,27 +73,59 @@
    `ANTHROPIC_*`、`CLAUDE_*`、`DEEPSEEK_*`、`OPENAI_*` 环境变量，避免把
    Claude Code 或 LLM 凭证传给 npm 包。
 
+### Phase 1/2 新增护栏
+
+- **显式启用**：`ENABLE_LLM=0` 是默认值；没有开启时 `propose_assumptions`
+  直接抛 `NotImplementedError`。
+- **显式外发同意**：CLI 必须带 `--allow-data-egress`；否则抛
+  `PermissionError`，不会创建 HTTP client。
+- **固定 base URL**：`LLMConfig` 只接受 `https://api.deepseek.com` 或
+  `https://api.deepseek.com/v1`，环境变量不能把 key 发往任意域名。
+- **超时/重试/预算**：`DEEPSEEK_TIMEOUT`、`DEEPSEEK_MAX_RETRIES`、
+  `DEEPSEEK_MAX_TOKENS` 有默认值；client 不记录 key。
+- **严格 schema**：driver 必须在注册表内，period 必须为
+  `Q4_2026/FY2027E..FY2030E`，unit 必须匹配注册表，value 必须在允许范围。
+- **引用核验**：每条 citation 必须是
+  `{filing_id, page, quote}`，且 quote 归一化后必须出现在该 PDF 页原文中；
+  找不到即拒绝。
+- **人工审批**：`apply` 默认返回 2，必须显式 `--approve` 和 `--actor`；
+  有 rejected 提案时默认拒绝写入；动作账本记录 proposal ID、理由、证伪条件和
+  引用页码。
+- **批量写回（Phase 2）**：`UpdateAssumptions` 先校验全部 changes 再生成单一
+  Scenario 版本；重复 driver/period、非法 period、非有限值会在写入前拒绝，
+  不会留下半成品批次。
+- **审批链**：`UpdateAssumptions` → `ApproveScenario` → `PublishValuation`
+  共享 `batch_id`；动作账本记录 agent 元数据（agent_id/model/prompt_version/
+  source_file）和每条 proposal/citation。
+- **监控只读**：`finval.agent.monitor` 只读取最新官方数据和假设，输出检查
+  报告与候选提案；候选提案立即经过 Phase 1 schema/引用核验，不会自动写回。
+- **LLM 无工具/无写权限**：提议阶段只调用一次 chat completion，不向模型提供
+  文件、shell、动作或发布工具；写回由确定性 ActionService 执行。
+- **测试隔离**：测试使用 fake client 和本地 PDF；没有外部网络调用。
+
 ---
 
-## 3. 如果未来启用 LLM，需要注意的风险
+## 3. 启用 LLM 时仍需注意的风险
 
-当前没有实际调用，但 stub 的设计存在几个需要补的护栏：
+Phase 1 已补上大部分护栏，但以下风险不能被 schema 校验完全消除：
 
-1. **数据外发**：`build_prompt` 会把最多 20,000 字符的官方报告文本和
-   历史指标发送给外部模型。虽然财报是公开信息，仍需明确告知用户数据会离开本机。
-2. **Base URL 可被环境变量改写**：`DEEPSEEK_BASE_URL` 可指向任意地址。
-   如果未来把 key 传给该地址，恶意环境变量可导致 key 外泄。建议固定域名或
-   使用 allowlist。
-3. **Key 没有真正传给 client**：stub 构造了 `cfg.api_key`，但
-   `client.chat.completions.create` 没有使用它；实际 key 取决于调用方如何
-   构造 client。未来实现时应显式、单向地传递 key，避免误用 `OPENAI_API_KEY`
-   或其他环境变量。
-4. **输出未做 schema 校验**：`json.loads(content)` 后直接转
-   `AssumptionProposal`，缺少严格校验。建议用 JSON Schema/Pydantic 校验，
-   并保留“仅提议、不参与算术”的边界。
-5. **Prompt injection**：官方 PDF 文本可能包含指令性内容。LLM 不应拥有工具、
-   文件写权限或发布权限；当前设计符合这一点，但未来要保持。
-6. **超时/重试/成本**：stub 没有 timeout、重试、token 预算和调用日志脱敏。
+1. **数据外发（已缓解）**：`build_prompt` 最多发送 20,000 字符的公开报告
+   文本和历史指标。现在需要显式 `--allow-data-egress`，但用户仍需知晓数据
+   会离开本机。
+2. **Base URL（已修复）**：`LLMConfig` 只接受 DeepSeek 域名；环境变量不能
+   把 key 发往任意地址。
+3. **Key 传递（已修复）**：`OpenAICompatibleClient` 从 `LLMConfig.api_key`
+   显式读取并放入 Authorization header；不读取 `OPENAI_API_KEY` 等无关变量，
+   key 不进入 repr/日志。
+4. **输出 schema（已加固）**：driver/period/unit/range 全部校验；但“数值是否
+   经济上合理”仍需人工 review，schema 只能防明显错误。
+5. **Prompt injection（仍存在）**：财报文本可能包含指令性内容。LLM 没有工具、
+   文件写权限或发布权限；所有引用必须通过 PDF 原文核验；写回必须人工
+   `--approve`。不要把 LLM 输出直接当事实。
+6. **超时/重试/成本（已加固）**：client 有 timeout、有限重试和
+   `max_tokens`；仍建议监控 token 成本和调用失败率。
+7. **引用核验的边界**：只验证 quote 是否出现在指定页，不验证该句是否真的
+   支持这个假设；经济逻辑仍需分析师判断。
 
 ---
 
@@ -110,15 +149,15 @@
 
 ## 5. 建议优先级
 
-| 优先级 | 建议 |
-|---|---|
-| 高 | 保持默认流程不调用 LLM；如启用，增加显式 `ENABLE_LLM` 开关 |
-| 高 | 不要把 `.env` 提交；已加入 `.gitignore`，创建后 `chmod 600 .env` |
-| 高 | 启用 LLM 前固定 `base_url`，不要把 key 发往环境变量指定的任意域名 |
-| 中 | 对 LLM 输出做严格 schema 校验和引用核验 |
-| 中 | 给 LLM 调用加 timeout、重试上限、token 预算和脱敏日志 |
-| 低 | 巨潮下载优先 HTTPS，或增加 PDF 哈希核验 |
-| 低 | 运行第三方 node 子进程时清理无关环境变量 |
+| 优先级 | 建议 | 状态 |
+|---|---|---|
+| 高 | 默认流程不调用 LLM；显式 `ENABLE_LLM` 开关 | 已完成 |
+| 高 | 不要把 `.env` 提交；已加入 `.gitignore`，创建后 `chmod 600 .env` | 持续 |
+| 高 | 固定 `base_url` allowlist，不把 key 发往任意域名 | 已完成 |
+| 中 | 对 LLM 输出做严格 schema 校验和引用核验 | 已完成 |
+| 中 | 给 LLM 调用加 timeout、重试上限、token 预算和脱敏日志 | 已完成 |
+| 低 | 巨潮下载优先 HTTPS，或增加 PDF 哈希核验 | 待办 |
+| 低 | 运行第三方 node 子进程时清理无关环境变量 | 已完成 |
 
 ---
 
@@ -129,11 +168,14 @@
 find . -maxdepth 3 -name '.env*' -o -name '*.pem' -o -name '*credential*'
 
 # 2. 查找 LLM SDK 导入与调用点
-rg -n 'openai|anthropic|deepseek|langchain|propose_assumptions' finval tests
+rg -n 'openai|anthropic|deepseek|langchain|propose_assumptions|OpenAICompatibleClient|allow_data_egress' finval tests
 
 # 3. 查找 key-like 字符串（排除第三方依赖）
 rg -n --glob '!**/node_modules/**' 'sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}'
 
-# 4. 验证 stub 行为
-python -m pytest -q tests/test_llm_stub.py
+# 4. 验证默认禁用、schema、引用核验和审批门禁
+python -m pytest -q tests/test_llm_stub.py tests/test_llm_proposal.py \
+  tests/test_llm_validation.py tests/test_llm_citations.py \
+  tests/test_assumptions_cli.py tests/test_ontology_actions_batch.py \
+  tests/test_monitor.py
 ```

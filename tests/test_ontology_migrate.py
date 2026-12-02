@@ -38,7 +38,7 @@ def test_manifest_and_parity_are_loadable(ontology_bundle, tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     parity = json.loads((tmp_path / "parity.json").read_text(encoding="utf-8"))
     assert manifest["company"] == "002594"
-    assert manifest["schema_version"] == "0.2.0"
+    assert manifest["schema_version"] == "0.3.0"
     assert manifest["metric_registry_version"] == 2
     assert manifest["parity"]["passed"] is True
     assert manifest["parity"]["failed_checks"] == []

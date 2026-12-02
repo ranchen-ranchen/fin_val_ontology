@@ -7,7 +7,6 @@ engine rather than reimplementing a three-statement model in SQL.
 """
 from __future__ import annotations
 
-import copy
 import json
 from collections import defaultdict
 from dataclasses import dataclass
@@ -42,16 +41,6 @@ def _periods_for_ttm(period: str) -> list[str] | None:
         return None
     year = int(year_text)
     return [f"FY{year - 1}", f"{kind}_{year - 1}", period]
-
-
-def _deep_merge(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
-    result = copy.deepcopy(base)
-    for key, value in overrides.items():
-        if isinstance(value, dict) and isinstance(result.get(key), dict):
-            result[key] = _deep_merge(result[key], value)
-        else:
-            result[key] = copy.deepcopy(value)
-    return result
 
 
 @lru_cache(maxsize=1)
@@ -328,20 +317,28 @@ class OntologyStore:
     def scenario_rollforward(
         self,
         scenario_id: str,
-        overrides: dict[str, Any] | None = None,
+        overrides: Any = None,
         *,
         exit_pe: float = 15.0,
     ) -> dict[str, Any]:
+        """Roll a scenario forward with optional nested or flat overrides.
+
+        Flat overrides use percentage points for ``%`` drivers; see
+        :func:`finval.agent.overrides.resolve_overrides`.
+        """
+        from finval.agent.overrides import resolve_overrides
+
         scenario = self.scenario_by_id.get(scenario_id)
         if scenario is None:
             raise KeyError(f"unknown scenario: {scenario_id}")
-        config = _deep_merge(scenario.get("drivers") or {}, overrides or {})
+        base = scenario.get("drivers") or {}
+        config, applied = resolve_overrides(base, overrides)
         return self.scenario_rollforward_config(
             scenario["name"],
             config,
             scenario_id=scenario_id,
-            label=(scenario.get("drivers") or {}).get("label", scenario["name"]),
-            overrides=overrides or {},
+            label=config.get("label", scenario["name"]),
+            overrides=applied,
             exit_pe=exit_pe,
         )
 
@@ -496,33 +493,47 @@ class OntologyStore:
     def _acceptance_q5(self) -> dict[str, Any]:
         changes = []
         for action in self.action_log:
-            if action.get("action_type") != "UpdateAssumption":
-                continue
+            action_type = action.get("action_type")
             payload = action.get("input") or {}
-            changes.append(
-                {
-                    "action_type": action.get("action_type"),
-                    "actor": action.get("actor"),
-                    "actor_role": action.get("actor_role"),
-                    "created_at": action.get("created_at"),
-                    "scenario_id": payload.get("scenario_id"),
-                    "new_scenario_id": payload.get("new_scenario_id"),
-                    "metric_key": payload.get("metric_key"),
-                    "period": payload.get("period"),
-                    "old_value": payload.get("old_value"),
-                    "new_value": payload.get("new_value"),
-                    "unit": payload.get("unit"),
-                    "reason": action.get("reason") or payload.get("reason"),
-                    "impact": payload.get("impact"),
-                    "demo": bool(payload.get("demo")),
-                }
-            )
+            if action_type == "UpdateAssumption":
+                items: list[dict[str, Any]] = [payload]
+            elif action_type == "UpdateAssumptions":
+                raw = payload.get("changes")
+                items = raw if isinstance(raw, list) else []
+            else:
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                changes.append(
+                    {
+                        "action_type": action_type,
+                        "batch_id": payload.get("batch_id"),
+                        "agent": payload.get("agent") or {},
+                        "actor": action.get("actor"),
+                        "actor_role": action.get("actor_role"),
+                        "created_at": action.get("created_at"),
+                        "scenario_id": payload.get("scenario_id"),
+                        "new_scenario_id": payload.get("new_scenario_id"),
+                        "metric_key": item.get("metric_key"),
+                        "period": item.get("period"),
+                        "old_value": item.get("old_value"),
+                        "new_value": item.get("new_value"),
+                        "unit": item.get("unit"),
+                        "proposal_id": item.get("proposal_id"),
+                        "citations": item.get("citations") or [],
+                        "falsifier": item.get("falsifier"),
+                        "reason": action.get("reason") or payload.get("reason"),
+                        "impact": payload.get("impact"),
+                        "demo": bool(payload.get("demo")),
+                    }
+                )
         changes.sort(key=lambda row: row.get("created_at") or "")
         if not changes:
             return {
                 "question": "谁在何时把 2027 毛利率假设从 A 改成 B，影响多少",
                 "available": False,
-                "reason": "当前 bundle 没有 UpdateAssumption 动作日志；运行 `python -m finval ontology-action --demo` 生成示例审计记录。",
+                "reason": "当前 bundle 没有 UpdateAssumption(s) 动作日志；运行 `python -m finval ontology-action --demo` 生成示例审计记录。",
             }
         return {
             "question": "谁在何时把 2027 毛利率假设从 A 改成 B，影响多少",

@@ -918,3 +918,47 @@ API 是只读的；动作仍通过 `ontology-action` CLI 执行并写入动作�
 - 合并动作账本：**6,413 objects / 7,741 links / 4 Scenario / 4 Valuation / 3 actions**。
 - PGlite：**32/32 检查通过**，`known_gaps=[]`。
 - Schema 版本：**0.2.0**。
+
+---
+
+## 26. Phase 2 落地记录：批量动作、审批链与监控（2026-12-02）
+
+### 26.1 批量动作
+
+- 新增 `ActionService.update_assumptions_batch()`：一次接收多个
+  `{metric_key, period, value, proposal_id, citations, rationale, falsifier}`，
+  在写入前完成全部校验，只生成一个新的 Scenario 版本和一条
+  `UpdateAssumptions` 动作。
+- 每个被修改的 Assumption 仍通过 `supersedes_id` 指向旧版本；126 条假设
+  整体重建，三表只重算一次。
+- `rollback_last_update()` 支持批量动作：按原 changes 的旧值生成一个新版本，
+  一次回滚整批。
+- Q5 会展开批量动作的每条 change，返回 `batch_id`、`agent`、`proposal_id`、
+  `citations`、`falsifier` 和整批 `impact`。
+
+### 26.2 动作元数据与审批链
+
+- `UpdateAssumption(s)`、`ApproveScenario`、`PublishValuation` 的 action input
+  支持 `agent` 元数据（agent_id / model / prompt_version / source_file /
+  generated_at）和 `batch_id`。
+- 审批链示例：`UpdateAssumptions(batch:X)` → `ApproveScenario(batch:X)` →
+  `PublishValuation(batch:X)`。
+- Schema 升至 **0.3.0**，`ontology_action_log.action_type` 允许
+  `UpdateAssumptions`；PGlite Q5 查询同时接受单条和批量动作。
+
+### 26.3 监控
+
+- 新增 `finval/agent/monitor.py`：
+  `python -m finval.agent.monitor check --company 002594 --scenario ...`
+- 检查累计销量同比、存货/应收/合同负债天数、资本开支/收入、研发费用率、
+  汽车分部毛利率和 FCF。
+- 触发阈值后生成低置信度候选提案，并立即执行 Phase 1 schema + PDF 引用核验；
+  监控本身只读，候选提案仍需人工 `--approve` 才能写回。
+
+### 26.4 验证
+
+- 全量测试：**213 passed**。
+- 新增 `tests/test_ontology_actions_batch.py`、`tests/test_monitor.py`；
+  `tests/test_assumptions_cli.py` 改为验证单条批量动作、单一版本和审批元数据。
+- 基础迁移包 manifest 仍是 0.2.0 快照；下次运行
+  `python -m finval ontology-migrate` 会写入 0.3.0。
