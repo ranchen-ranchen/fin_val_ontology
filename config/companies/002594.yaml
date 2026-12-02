@@ -1,0 +1,399 @@
+code: "002594"
+name: "比亚迪"
+full_name: "比亚迪股份有限公司"
+ticker: "002594.SZ"
+org_id: "gshk0001211"
+market_secid: "0.002594"
+exchange: "szse"
+currency: "CNY"
+reporting_currency: "CNY"
+
+# All page numbers are 1-based PDF page indices (not printed page numbers).
+filings:
+  - doc_id: "fy2022_annual"
+    type: "annual"
+    period: "FY2022"
+    period_end: "2022-12-31"
+    announce_date: "2023-03-29"
+    title: "2022年年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2023-03-29/1216246589.PDF"
+    filename: "annual/002594_2022_annual.pdf"
+    unit: "千元"
+    pages:
+      bs: [127, 128]
+      is: [129, 130]
+      cf: [133, 134]
+    notes: {}
+
+  - doc_id: "h1_2022"
+    type: "h1"
+    period: "H1_2022"
+    period_start: "2022-01-01"
+    period_end: "2022-06-30"
+    announce_date: "2022-08-30"
+    title: "2022年半年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2022-08-30/1214448631.PDF"
+    filename: "h1/002594_2022_h1.pdf"
+    unit: "千元"
+    pages:
+      bs: [82, 85]
+      is: [86, 87]
+      cf: [90, 91]
+    notes: {}
+
+  - doc_id: "h1_2023"
+    type: "h1"
+    period: "H1_2023"
+    period_start: "2023-01-01"
+    period_end: "2023-06-30"
+    announce_date: "2023-08-29"
+    title: "2023年半年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2023-08-29/1217680503.PDF"
+    filename: "h1/002594_2023_h1.pdf"
+    unit: "千元"
+    pages:
+      bs: [69, 71]
+      is: [72, 73]
+      cf: [76, 77]
+    notes: {}
+
+  - doc_id: "h1_2024"
+    type: "h1"
+    period: "H1_2024"
+    period_start: "2024-01-01"
+    period_end: "2024-06-30"
+    announce_date: "2024-08-29"
+    title: "2024年半年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2024-08-29/1221030552.PDF"
+    filename: "h1/002594_2024_h1.pdf"
+    unit: "千元"
+    pages:
+      bs: [81, 83]
+      is: [84, 85]
+      cf: [88, 89]
+    notes: {}
+
+  - doc_id: "h1_2025"
+    type: "h1"
+    period: "H1_2025"
+    period_start: "2025-01-01"
+    period_end: "2025-06-30"
+    announce_date: "2025-08-30"
+    title: "2025年半年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2025-08-30/1224626653.PDF"
+    filename: "h1/002594_2025_h1.pdf"
+    unit: "千元"
+    pages:
+      bs: [63, 64]
+      is: [65, 66]
+      cf: [69, 70]
+    notes: {}
+
+  - doc_id: "q1_2022"
+    type: "q1"
+    period: "Q1_2022"
+    period_start: "2022-01-01"
+    period_end: "2022-03-31"
+    announce_date: "2022-04-28"
+    title: "2022年一季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2022-04-28/1213163363.PDF"
+    filename: "q1/002594_2022_q1.pdf"
+    unit: "元"
+    pages:
+      bs: [6, 7]
+      is: [8, 9]
+      cf: [10, 11]
+    notes: {}
+
+  - doc_id: "9m_2022"
+    type: "q3"
+    period: "9M_2022"
+    period_start: "2022-01-01"
+    period_end: "2022-09-30"
+    announce_date: "2022-10-29"
+    title: "2022年三季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2022-10-29/1214963402.PDF"
+    filename: "q3/002594_2022_q3.pdf"
+    unit: "元"
+    pages:
+      bs: [6, 7]
+      is: [7, 8]
+      cf: [9, 10]
+    notes: {}
+
+  - doc_id: "q1_2023"
+    type: "q1"
+    period: "Q1_2023"
+    period_start: "2023-01-01"
+    period_end: "2023-03-31"
+    announce_date: "2023-04-28"
+    title: "2023年一季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2023-04-28/1216651767.PDF"
+    filename: "q1/002594_2023_q1.pdf"
+    unit: "元"
+    pages:
+      bs: [5, 7]
+      is: [8, 9]
+      cf: [10, 11]
+    notes: {}
+
+  - doc_id: "9m_2023"
+    type: "q3"
+    period: "9M_2023"
+    period_start: "2023-01-01"
+    period_end: "2023-09-30"
+    announce_date: "2023-10-31"
+    title: "2023年三季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2023-10-31/1218200103.PDF"
+    filename: "q3/002594_2023_q3.pdf"
+    unit: "元"
+    pages:
+      bs: [6, 7]
+      is: [7, 8]
+      cf: [9, 10]
+    notes: {}
+
+  - doc_id: "q1_2024"
+    type: "q1"
+    period: "Q1_2024"
+    period_start: "2024-01-01"
+    period_end: "2024-03-31"
+    announce_date: "2024-04-30"
+    title: "2024年一季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2024-04-30/1219909910.PDF"
+    filename: "q1/002594_2024_q1.pdf"
+    unit: "元"
+    pages:
+      bs: [6, 7]
+      is: [7, 8]
+      cf: [9, 10]
+    notes: {}
+
+  - doc_id: "9m_2024"
+    type: "q3"
+    period: "9M_2024"
+    period_start: "2024-01-01"
+    period_end: "2024-09-30"
+    announce_date: "2024-10-31"
+    title: "2024年三季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2024-10-31/1221574602.PDF"
+    filename: "q3/002594_2024_q3.pdf"
+    unit: "元"
+    pages:
+      bs: [6, 7]
+      is: [7, 8]
+      cf: [9, 10]
+    notes: {}
+
+  - doc_id: "q1_2025"
+    type: "q1"
+    period: "Q1_2025"
+    period_start: "2025-01-01"
+    period_end: "2025-03-31"
+    announce_date: "2025-04-26"
+    title: "2025年一季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2025-04-26/1223309368.PDF"
+    filename: "q1/002594_2025_q1.pdf"
+    unit: "元"
+    pages:
+      bs: [5, 6]
+      is: [7, 8]
+      cf: [8, 9]
+    notes: {}
+
+  - doc_id: "9m_2025"
+    type: "q3"
+    period: "9M_2025"
+    period_start: "2025-01-01"
+    period_end: "2025-09-30"
+    announce_date: "2025-10-31"
+    title: "2025年三季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2025-10-31/1224776127.PDF"
+    filename: "q3/002594_2025_q3.pdf"
+    unit: "元"
+    pages:
+      bs: [7, 8]
+      is: [8, 9]
+      cf: [9, 10]
+    notes: {}
+
+  - doc_id: "q1_2026"
+    type: "q1"
+    period: "Q1_2026"
+    period_start: "2026-01-01"
+    period_end: "2026-03-31"
+    announce_date: "2026-04-29"
+    title: "2026年一季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2026-04-29/1225233071.PDF"
+    filename: "q1/002594_2026_q1.pdf"
+    unit: "元"
+    pages:
+      bs: [5, 6]
+      is: [7, 8]
+      cf: [8, 9]
+    notes: {}
+
+  - doc_id: "fy2023_annual"
+    type: "annual"
+    period: "FY2023"
+    period_end: "2023-12-31"
+    announce_date: "2024-03-27"
+    title: "2023年年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2024-03-27/1219412018.PDF"
+    filename: "annual/002594_2023_annual.pdf"
+    unit: "千元"
+    pages:
+      bs: [138, 139]
+      is: [140, 141]
+      cf: [144, 145]
+    notes:
+      segment: [250, 251]
+      revenue_composition: [19, 20]
+      volume: [18, 18]
+      da: [220, 222]
+      debt_maturity: [205, 206]
+      inventory: [183, 183]
+      receivables: [188, 191]
+      warranty: [205, 205]
+      share_capital: [138, 138]
+      dividends: [210, 210]
+
+  - doc_id: "fy2024_annual"
+    type: "annual"
+    period: "FY2024"
+    period_end: "2024-12-31"
+    announce_date: "2025-03-25"
+    title: "2024年年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2025-03-25/1222881496.PDF"
+    filename: "annual/002594_2024_annual.pdf"
+    unit: "千元"
+    pages:
+      bs: [142, 144]
+      is: [145, 146]
+      cf: [149, 150]
+    notes:
+      segment: [271, 273]
+      revenue_composition: [24, 25]
+      volume: [22, 23]
+      da: [239, 241]
+      debt_maturity: [220, 221]
+      inventory: [196, 196]
+      receivables: [188, 191]
+      warranty: [220, 220]
+      share_capital: [125, 125]
+      dividends: [227, 227]
+
+  - doc_id: "fy2025_annual"
+    type: "annual"
+    period: "FY2025"
+    period_end: "2025-12-31"
+    announce_date: "2026-03-28"
+    title: "2025年年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2026-03-28/1225045351.PDF"
+    filename: "annual/002594_2025_annual.pdf"
+    unit: "千元"
+    pages:
+      bs: [123, 125]
+      is: [126, 127]
+      cf: [130, 131]
+    notes:
+      segment: [250, 252]
+      revenue_composition: [29, 30]
+      volume: [13, 14]
+      da: [219, 220]
+      debt_maturity: [202, 203]
+      inventory: [174, 175]
+      receivables: [166, 168]
+      warranty: [200, 200]
+      share_capital: [125, 125]
+      dividends: [208, 208]
+
+  - doc_id: "h1_2026"
+    type: "h1"
+    period: "H1_2026"
+    period_start: "2026-01-01"
+    period_end: "2026-06-30"
+    announce_date: "2026-08-29"
+    title: "2026年半年度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2026-08-29/1225531835.PDF"
+    filename: "h1/002594_2026_h1.pdf"
+    unit: "千元"
+    pages:
+      bs: [65, 66]
+      is: [67, 68]
+      cf: [71, 72]
+    notes:
+      segment: [192, 194]
+      revenue_composition: [26, 26]
+      volume: null
+      da: [161, 163]
+      debt_maturity: [141, 143]
+      inventory: [115, 115]
+      receivables: [108, 110]
+      warranty: [139, 139]
+      share_capital: [66, 66]
+      dividends: [143, 145]
+
+  - doc_id: "q3_2026"
+    type: "q3"
+    period: "9M_2026"
+    period_start: "2026-01-01"
+    period_end: "2026-09-30"
+    announce_date: "2026-10-30"
+    title: "2026年三季度报告"
+    url: "http://static.cninfo.com.cn/finalpage/2026-10-30/1225641442.PDF"
+    filename: "q3/002594_2026_q3.pdf"
+    unit: "元"
+    pages:
+      bs: [7, 8]
+      is: [8, 9]
+      cf: [9, 10]
+    notes: {}
+
+statement_titles:
+  bs: ["合并资产负债表"]
+  is: ["合并利润表", "合并年初到报告期末利润表"]
+  cf: ["合并现金流量表", "合并年初到报告期末现金流量表"]
+  stop_titles:
+    - "母公司资产负债表"
+    - "母公司利润表"
+    - "母公司年初到报告期末利润表"
+    - "母公司现金流量表"
+    - "合并所有者权益变动表"
+    - "母公司所有者权益变动表"
+    - "合并股东权益变动表"
+
+monthly:
+  searchkey: "产销快报"
+  start: "2024-12-01"
+  end: "2026-11-30"
+  prefix: "002594"
+
+# Periods used by the historical analysis, oldest first.
+periods:
+  - "FY2021"
+  - "Q1_2022"
+  - "H1_2022"
+  - "9M_2022"
+  - "FY2022"
+  - "Q1_2023"
+  - "H1_2023"
+  - "9M_2023"
+  - "FY2023"
+  - "Q1_2024"
+  - "H1_2024"
+  - "9M_2024"
+  - "FY2024"
+  - "Q1_2025"
+  - "H1_2025"
+  - "9M_2025"
+  - "FY2025"
+  - "Q1_2026"
+  - "H1_2026"
+  - "9M_2026"
+
+# Segment labels as reported in the segment note / revenue composition.
+segments:
+  auto: "汽车、汽车相关产品及其他产品"
+  electronics: "手机部件、组装及其他产品"
+  other: "其他"

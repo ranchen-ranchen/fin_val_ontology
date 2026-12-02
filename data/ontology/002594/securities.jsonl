@@ -1,0 +1,2 @@
+{"company_id": "company:BYD", "currency": "CNY", "exchange": "SZSE", "listed_date": null, "object_id": "security:002594.SZ", "share_class": "A", "status": "active", "ticker": "002594", "version": 1}
+{"company_id": "company:BYD", "currency": "HKD", "exchange": "HKEX", "listed_date": null, "object_id": "security:01211.HK", "share_class": "H", "status": "active", "ticker": "01211", "version": 1}

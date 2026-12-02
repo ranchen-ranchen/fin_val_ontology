@@ -1,0 +1,370 @@
+{
+  "engine": "PGlite (PostgreSQL-compatible WASM)",
+  "generated_at": "2026-12-02T03:32:39.777Z",
+  "counts": {
+    "objects": 6413,
+    "object_versions": 6413,
+    "links": 7741,
+    "facts": 4513,
+    "filings": 43,
+    "events": 51,
+    "metric_definitions": 66,
+    "metric_values": 1163,
+    "scenarios": 4,
+    "valuations": 4,
+    "action_log": 3
+  },
+  "checks": [
+    {
+      "name": "count:objects",
+      "passed": true,
+      "expected": 6413,
+      "actual": 6413,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:object_versions",
+      "passed": true,
+      "expected": 6413,
+      "actual": 6413,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:links",
+      "passed": true,
+      "expected": 7741,
+      "actual": 7741,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:facts",
+      "passed": true,
+      "expected": 4513,
+      "actual": 4513,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:filings",
+      "passed": true,
+      "expected": 43,
+      "actual": 43,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:events",
+      "passed": true,
+      "expected": 51,
+      "actual": 51,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:metric_definitions",
+      "passed": true,
+      "expected": 66,
+      "actual": 66,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:metric_values",
+      "passed": true,
+      "expected": 1163,
+      "actual": 1163,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:scenarios",
+      "passed": true,
+      "expected": 4,
+      "actual": 4,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:valuations",
+      "passed": true,
+      "expected": 4,
+      "actual": 4,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "count:action_log",
+      "passed": true,
+      "expected": 3,
+      "actual": 3,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "fact_value_parity_kyuan",
+      "passed": true,
+      "expected": 0,
+      "actual": 1e-16,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "link_endpoints_exist",
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "link_types_known",
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "typed_object_type_mismatch",
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "metric_business_keys_unique",
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "metric_values_have_definitions",
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "as_of_function_returns_objects",
+      "passed": true,
+      "expected": ">0",
+      "actual": 5132,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "lineage_function_returns_dependencies",
+      "passed": true,
+      "expected": ">0",
+      "actual": 7,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "ttm_function_h1_2026",
+      "passed": true,
+      "expected": 29433897,
+      "actual": 29433897,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "ttm_function_fy2025",
+      "passed": true,
+      "expected": 32619022,
+      "actual": 32619022,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "ttm_function_no_lookahead",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "event_impact_function_rows",
+      "passed": true,
+      "expected": 14,
+      "actual": 14,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "valuation_function_rows",
+      "passed": true,
+      "expected": 1,
+      "actual": 1,
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "acceptance_q1_h1_2026_windows",
+      "passed": true,
+      "expected": 6,
+      "actual": 6,
+      "detail": [
+        {
+          "metric_key": "event_pe_jump_1d",
+          "value": "-10.582120295572484",
+          "unit": "%"
+        },
+        {
+          "metric_key": "event_pe_jump_20d",
+          "value": "-16.847454723841903",
+          "unit": "%"
+        },
+        {
+          "metric_key": "event_pe_jump_5d",
+          "value": "-12.295456085827395",
+          "unit": "%"
+        },
+        {
+          "metric_key": "event_price_1d",
+          "value": "-4.462738301559776",
+          "unit": "%"
+        },
+        {
+          "metric_key": "event_price_20d",
+          "value": "-11.15684575389948",
+          "unit": "%"
+        },
+        {
+          "metric_key": "event_price_5d",
+          "value": "-6.293327556325812",
+          "unit": "%"
+        }
+      ],
+      "known_gap": false
+    },
+    {
+      "name": "acceptance_q2_h1_2026_market_cap_bridge",
+      "passed": true,
+      "expected": 7,
+      "actual": 7,
+      "detail": [
+        {
+          "metric_key": "event_fundamental_effect_yi",
+          "value": "576.0237078192098"
+        },
+        {
+          "metric_key": "event_mc_change_20d_yi",
+          "value": "-939.071349195"
+        },
+        {
+          "metric_key": "event_mc_change_5d_yi",
+          "value": "-529.709178526499"
+        },
+        {
+          "metric_key": "event_mc_change_yi",
+          "value": "-375.62853967799924"
+        },
+        {
+          "metric_key": "event_price_effect_yi",
+          "value": "-375.6285396779987"
+        },
+        {
+          "metric_key": "event_rerating_effect_yi",
+          "value": "-951.6522474972091"
+        },
+        {
+          "metric_key": "event_share_effect_yi",
+          "value": "-0.0000000000006103515625"
+        }
+      ],
+      "known_gap": false
+    },
+    {
+      "name": "acceptance_q3_base_scenario_valuation",
+      "passed": true,
+      "expected": 1,
+      "actual": 1,
+      "detail": [
+        {
+          "scenario_name": "base",
+          "pe": "16.147313598516668",
+          "pb": "2.609187148541719",
+          "implied_roe": "0.21264310039792034",
+          "expected_return": "0.020809606033175054",
+          "fy2027e": {
+            "eps": 4.7153354355485115,
+            "net_profit_parent_yi": 429.9064475114111
+          },
+          "fy2030e": {
+            "eps": 5.511890817142307,
+            "net_profit_parent_yi": 502.529975365957
+          }
+        }
+      ],
+      "known_gap": false
+    },
+    {
+      "name": "acceptance_q4_split_is_mechanical",
+      "passed": true,
+      "expected": 4,
+      "actual": 4,
+      "detail": [
+        {
+          "metric_key": "event_pe_jump_1d",
+          "value": "-0.8130563798219526"
+        },
+        {
+          "metric_key": "event_price_1d",
+          "value": "-66.93768545994065"
+        },
+        {
+          "metric_key": "event_price_effect_yi",
+          "value": "-6855.524755709001"
+        },
+        {
+          "metric_key": "event_share_effect_yi",
+          "value": "6772.254351282001"
+        }
+      ],
+      "known_gap": false
+    },
+    {
+      "name": "acceptance_q5_assumption_audit_available",
+      "passed": true,
+      "expected": ">0",
+      "actual": 1,
+      "detail": "demo action ledger loaded; Q5 should return the UpdateAssumption record",
+      "known_gap": false
+    },
+    {
+      "name": "db_pe_ttm_a_current",
+      "passed": true,
+      "expected": 21.94642,
+      "actual": "21.946420262710802",
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "db_event_price_20d_h1_2026",
+      "passed": true,
+      "expected": -11.1568,
+      "actual": "-11.15684575389948",
+      "detail": null,
+      "known_gap": false
+    },
+    {
+      "name": "db_base_valuation_pe",
+      "passed": true,
+      "expected": 18.583199,
+      "actual": "18.5831992390707",
+      "detail": null,
+      "known_gap": false
+    }
+  ],
+  "known_gaps": [],
+  "passed": true
+}

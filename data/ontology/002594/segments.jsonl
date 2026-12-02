@@ -1,0 +1,2 @@
+{"company_id": "company:BYD", "name": "汽车、汽车相关产品及其他产品", "object_id": "segment:BYD:auto", "segment_key": "auto", "segment_type": "reportable", "version": 1}
+{"company_id": "company:BYD", "name": "手机部件、组装及其他产品", "object_id": "segment:BYD:electronics", "segment_key": "electronics", "segment_type": "reportable", "version": 1}

@@ -1,0 +1,315 @@
+version: 1
+owner: valuation
+status: draft
+description: >
+  base/bear/bull 三套情景 YAML 的驱动指标注册表。驱动值属于 estimated
+  假设，不是公司披露；百分比驱动在 Assumption 中存百分点。
+
+metrics:
+  - key: driver_volume_growth
+    label: 销量增速
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 年度销量增速假设。
+
+  - key: driver_asp_growth
+    label: ASP 增速
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 整车平均售价增速假设。
+
+  - key: driver_auto_gross_margin
+    label: 汽车分部毛利率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 汽车分部毛利率假设。
+
+  - key: driver_electronics_revenue_growth
+    label: 电子分部收入增速
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 电子分部收入增速假设。
+
+  - key: driver_electronics_gross_margin
+    label: 电子分部毛利率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 电子分部毛利率假设。
+
+  - key: driver_other_revenue_growth
+    label: 其他业务收入增速
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 其他业务收入增速假设。
+
+  - key: driver_selling_pct
+    label: 销售费用率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 销售费用 / 收入假设。
+
+  - key: driver_admin_pct
+    label: 管理费用率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 管理费用 / 收入假设。
+
+  - key: driver_rnd_pct
+    label: 研发费用率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 研发费用 / 收入假设。
+
+  - key: driver_tax_surcharge_pct
+    label: 税金及附加率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 税金及附加 / 收入假设。
+
+  - key: driver_financial_other_pct
+    label: 财务及其他费用率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 财务及其他费用 / 收入假设。
+
+  - key: driver_other_income_pct
+    label: 其他收益占收入比
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 其他收益 / 收入假设。
+
+  - key: driver_impairment_pct
+    label: 减值损失率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 减值损失 / 收入假设。
+
+  - key: driver_capex_pct_revenue
+    label: 资本开支 / 收入
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 资本开支强度假设。
+
+  - key: driver_da_pct_revenue
+    label: 折旧摊销 / 收入
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 折旧摊销强度假设。
+
+  - key: driver_dso
+    label: 应收账款周转天数
+    unit: 天
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: DSO 假设。
+
+  - key: driver_dio
+    label: 存货周转天数
+    unit: 天
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: DIO 假设。
+
+  - key: driver_dpo
+    label: 应付账款周转天数
+    unit: 天
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: DPO 假设。
+
+  - key: driver_contract_liability_days
+    label: 合同负债天数
+    unit: 天
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 合同负债 / 收入天数假设。
+
+  - key: driver_dividend_payout
+    label: 分红率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 股利支付率假设。
+
+  - key: driver_tax_rate
+    label: 有效税率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 有效税率假设。
+
+  - key: driver_minority_share
+    label: 少数股东损益占比
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 少数股东损益 / 净利润假设。
+
+  - key: driver_interest_rate
+    label: 借款利率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 新增借款利率假设。
+
+  - key: driver_deposit_rate
+    label: 存款利率
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 存款利率假设。
+
+  - key: driver_min_cash_pct_revenue
+    label: 最低现金 / 收入
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 最低现金余额假设。
+
+  - key: driver_nov_dec_volume_growth
+    label: 11-12 月销量增速
+    unit: "%"
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: Q4 预测中 11-12 月销量同比增速假设。
+
+  - key: driver_auto_revenue_per_vehicle
+    label: 单车汽车收入
+    unit: 千元/辆
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: Q4 预测中单车汽车收入假设。
+
+  - key: driver_investment_income
+    label: 投资收益
+    unit: 亿元
+    grain: scenario_period
+    assertion_type: estimated
+    formula: "scenario input"
+    depends_on_metrics: []
+    inputs: []
+    source: scenario_model
+    description: 投资收益假设，单位为亿元。

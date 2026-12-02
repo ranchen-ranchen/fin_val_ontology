@@ -1,0 +1,31 @@
+{
+  "action_types": [
+    "ApproveScenario",
+    "PublishValuation",
+    "UpdateAssumption"
+  ],
+  "actions": 3,
+  "assumptions": 126,
+  "links": 257,
+  "objects": 128,
+  "scenarios": 1,
+  "status": {
+    "scenarios": {
+      "scenario:base:v1": {
+        "status": "superseded"
+      },
+      "scenario:base:v2": {
+        "approved_at": "2026-12-02T03:30:31Z",
+        "approved_by": "approver:demo",
+        "status": "approved"
+      }
+    },
+    "valuations": {
+      "valuation:002594.SZ:base:v2:2026-12-01": {
+        "published_at": "2026-12-02T03:30:31Z",
+        "status": "published"
+      }
+    }
+  },
+  "valuations": 1
+}

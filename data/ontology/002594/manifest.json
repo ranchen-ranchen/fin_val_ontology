@@ -1,0 +1,177 @@
+{
+  "company": "002594",
+  "counts": {
+    "links": 7484,
+    "links_by_type": {
+      "AFFECTS": 102,
+      "ASSUMES": 378,
+      "DERIVED_FROM": 1368,
+      "HAS_IMPACT": 714,
+      "HAS_SECURITY": 2,
+      "HAS_SEGMENT": 2,
+      "SOURCED_FROM": 4513,
+      "TARGETS": 378,
+      "USES": 27
+    },
+    "metric_definitions": 66,
+    "metric_values_by_key": {
+      "ah_premium": 1,
+      "bvps": 10,
+      "eps_ttm": 10,
+      "event_fundamental_effect_yi": 51,
+      "event_mc_change_20d_yi": 51,
+      "event_mc_change_5d_yi": 51,
+      "event_mc_change_yi": 51,
+      "event_pb_jump_1d": 51,
+      "event_pe_jump_1d": 51,
+      "event_pe_jump_20d": 51,
+      "event_pe_jump_5d": 51,
+      "event_price_1d": 51,
+      "event_price_20d": 51,
+      "event_price_5d": 51,
+      "event_price_effect_yi": 51,
+      "event_rerating_effect_yi": 51,
+      "event_share_effect_yi": 51,
+      "implied_roe_a": 10,
+      "implied_roe_h": 1,
+      "market_cap_a": 61,
+      "market_cap_blended": 1,
+      "market_cap_h": 1,
+      "net_profit_parent_ttm": 61,
+      "parent_equity": 10,
+      "pb_a": 61,
+      "pb_h": 1,
+      "pe_ttm_a": 61,
+      "pe_ttm_h": 1,
+      "price_a": 61,
+      "price_h_cny": 1,
+      "revenue_ttm": 10,
+      "scenario_eps": 6,
+      "scenario_net_profit_parent": 6,
+      "scenario_revenue": 6,
+      "scenario_value": 6,
+      "shares_a": 1,
+      "shares_h": 1,
+      "shares_total": 61
+    },
+    "objects": 6285,
+    "objects_by_type": {
+      "Assumption": 378,
+      "Company": 1,
+      "Event": 51,
+      "Fact": 4513,
+      "Filing": 43,
+      "Metric": 1289,
+      "Scenario": 3,
+      "Security": 2,
+      "Segment": 2,
+      "Valuation": 3
+    },
+    "typed": {
+      "assumption": 378,
+      "company": 1,
+      "event": 51,
+      "fact": 4513,
+      "filing": 43,
+      "metric_definition": 66,
+      "metric_value": 1163,
+      "scenario": 3,
+      "security": 2,
+      "segment": 2,
+      "valuation": 3
+    }
+  },
+  "files": {
+    "assumptions.jsonl": {
+      "path": "assumptions.jsonl",
+      "rows": 378
+    },
+    "companies.jsonl": {
+      "path": "companies.jsonl",
+      "rows": 1
+    },
+    "events.jsonl": {
+      "path": "events.jsonl",
+      "rows": 51
+    },
+    "facts.jsonl": {
+      "path": "facts.jsonl",
+      "rows": 4513
+    },
+    "filings.jsonl": {
+      "path": "filings.jsonl",
+      "rows": 43
+    },
+    "links.jsonl": {
+      "path": "links.jsonl",
+      "rows": 7484
+    },
+    "metric_definitions.jsonl": {
+      "path": "metric_definitions.jsonl",
+      "rows": 66
+    },
+    "metric_values.jsonl": {
+      "path": "metric_values.jsonl",
+      "rows": 1163
+    },
+    "objects.jsonl": {
+      "path": "objects.jsonl",
+      "rows": 6285
+    },
+    "scenarios.jsonl": {
+      "path": "scenarios.jsonl",
+      "rows": 3
+    },
+    "securities.jsonl": {
+      "path": "securities.jsonl",
+      "rows": 2
+    },
+    "segments.jsonl": {
+      "path": "segments.jsonl",
+      "rows": 2
+    },
+    "valuations.jsonl": {
+      "path": "valuations.jsonl",
+      "rows": 3
+    }
+  },
+  "generated_at": "2026-12-02T03:32:29Z",
+  "metric_registry_version": 2,
+  "notes": [
+    "Assumption objects are materialized from scenario drivers; Scenario.drivers is kept as the source copy.",
+    "Event metrics use scope=event:{event_key}; scenario outputs use scope=scenario:{scenario_id} so same-day values cannot collide.",
+    "TTM and parent-equity metrics link to the specific Fact rows via DERIVED_FROM.",
+    "Metric values use percent units as percentage points (e.g. 21.26 means 21.26%).",
+    "Valuation.implied_roe and expected_return are decimals (0.2126 means 21.26%).",
+    "No PostgreSQL execution is performed by this command; load the JSONL after schema review."
+  ],
+  "ontology_bundle_version": "0.2.0",
+  "parity": {
+    "checks": 30,
+    "failed_checks": [],
+    "passed": true
+  },
+  "scenario_driver_registry_version": 1,
+  "schema_version": "0.2.0",
+  "source": "finval ontology-migrate",
+  "sources": {
+    "config/chart_of_accounts.yaml": "ac2ed9f55c49d35181e11792f88950b3605c2d525e3fa327baa2b6a1a7ebc1d0",
+    "config/companies/002594.yaml": "3561e4d17803e037eabd4a261e85cf3c93820a4fdac390d6c7050563bdf382e1",
+    "config/events/002594_events.yaml": "3c9faadbabefc0fa96c7eb23193b9f3f016a20567800f80ea093b0f6901d0b56",
+    "config/ontology/metric_registry.yaml": "bf01b737a89e9504d73baf4b77edb68961a02a81b433ad84e8ddefae0aa75b74",
+    "config/ontology/scenario_driver_registry.yaml": "924a093a3dfdcbc2f2b840a09e9893dd08c959368914b3d47c227332ac437afe",
+    "config/scenarios/base.yaml": "94f6326721335b51fa6fd44ecbb96361aa81f25bc24de4ac69d39b391be3d46e",
+    "config/scenarios/bear.yaml": "82cc1f6594a9e4d8cc9ec7a6bdcb46463de0969e8ec4057d346fce3502ed7104",
+    "config/scenarios/bull.yaml": "0bc5126b20d91eb8e9f9e75003aa8e7adf8571db482135112b3b88e16903b28b",
+    "data/catalog/002594_filings.json": "9039debdc736e116923b6f980ae562ff5e16992d8a565c94957f671f67e1b4bb",
+    "data/extracted/002594/facts.csv": "05ff4d7435202ef0e8da08751c70b20d35ba7a2b670e6571862dd74137f0d85e",
+    "data/extracted/002594/monthly_sales.csv": "504ff59b5bb508e73b1b125056cdca8c49e92ad6429b6871b0dd408919ac8b76",
+    "data/extracted/002594/notes.json": "138eb76096c192b1b1fcfa00044e0e17eef228ab27720aeccae78b3b2ceb35c6",
+    "data/extracted/002594/statements_wide.json": "ddb4eeef1f5bbe7301f89e6a3602a16d9de957b33bfa86664b939c2e3819e1a3",
+    "data/market/002594_prices_unadjusted.csv": "4fcd70e85d9f041e210e5ae1d517ce0bbfaefdd609894074325900f41ae22352",
+    "data/market/002594_quote.json": "d089e068f15fdfd08922edbbf126bde64cea0cd6841ccb6a5b7e2545eefd44c1",
+    "data/market/1211_hk_prices_unadjusted.csv": "d54437ec7eef21c82d4ac53cfa6b5905a224ac88959bf98101a780445e40f747",
+    "data/market/HKDCNY_frankfurter.csv": "e0633969a195b9268f53f95f82ed4afc0762357f118da8f736c5891cbfc3183e",
+    "docs/ontology/schema.sql": "1384ad8c650128afc12fc9dd3353e23a4814c29b7220d4c2d0b5cc8f84c03194"
+  }
+}

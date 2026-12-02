@@ -1,0 +1,243 @@
+{
+  "checks": [
+    {
+      "actual": 6285,
+      "detail": null,
+      "expected": 6285,
+      "name": "object_ids_unique",
+      "passed": true
+    },
+    {
+      "actual": 7484,
+      "detail": null,
+      "expected": 7484,
+      "name": "link_keys_unique",
+      "passed": true
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": null,
+      "name": "typed_rows_are_backed_by_objects",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "typed_table_object_types_match",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "link_endpoints_exist",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "link_types_known",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "link_endpoint_types_match",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "link_no_self_loops",
+      "passed": true
+    },
+    {
+      "actual": 4513,
+      "detail": {
+        "matched": 4513
+      },
+      "expected": 4513,
+      "name": "fact_count",
+      "passed": true
+    },
+    {
+      "actual": 9.974659986866641e-17,
+      "detail": null,
+      "expected": 0.0,
+      "name": "fact_value_parity_kyuan",
+      "passed": true
+    },
+    {
+      "actual": 4513,
+      "detail": null,
+      "expected": 4513,
+      "name": "fact_business_keys_unique",
+      "passed": true
+    },
+    {
+      "actual": 43,
+      "detail": null,
+      "expected": 43,
+      "name": "filing_count",
+      "passed": true
+    },
+    {
+      "actual": 51,
+      "detail": null,
+      "expected": 51,
+      "name": "event_count",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "events_have_source",
+      "passed": true
+    },
+    {
+      "actual": 51,
+      "detail": null,
+      "expected": 51,
+      "name": "event_business_keys_unique",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "metric_values_have_definitions",
+      "passed": true
+    },
+    {
+      "actual": 1163,
+      "detail": null,
+      "expected": 1163,
+      "name": "metric_business_keys_unique",
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "detail": {
+        "points": 9
+      },
+      "expected": 0.0,
+      "name": "semi_metric_parity",
+      "passed": true
+    },
+    {
+      "actual": 20,
+      "detail": {
+        "max_abs_diff": 0.0
+      },
+      "expected": 20,
+      "name": "current_metric_parity",
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "detail": {
+        "points": 51
+      },
+      "expected": 0.0,
+      "name": "event_metric_parity",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "detail": null,
+      "expected": 3,
+      "name": "scenario_count",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "scenario_drivers_present",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "detail": null,
+      "expected": 3,
+      "name": "valuation_count",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "detail": null,
+      "expected": null,
+      "name": "valuations_use_approved_scenarios",
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "detail": null,
+      "expected": 0.0,
+      "name": "valuation_scenario_parity",
+      "passed": true
+    },
+    {
+      "actual": 24,
+      "detail": {
+        "max_abs_diff": 0.0
+      },
+      "expected": 24,
+      "name": "scenario_metric_parity",
+      "passed": true
+    },
+    {
+      "actual": 1163,
+      "detail": null,
+      "expected": 1163,
+      "name": "metric_value_count",
+      "passed": true
+    },
+    {
+      "actual": {
+        "AFFECTS": 102,
+        "ASSUMES": 378,
+        "HAS_IMPACT": 714,
+        "HAS_SECURITY": 2,
+        "HAS_SEGMENT": 2,
+        "SOURCED_FROM": 4513,
+        "TARGETS": 378,
+        "USES": 27
+      },
+      "detail": null,
+      "expected": {
+        "AFFECTS": 102,
+        "ASSUMES": 378,
+        "HAS_IMPACT": 714,
+        "HAS_SECURITY": 2,
+        "HAS_SEGMENT": 2,
+        "SOURCED_FROM": 4513,
+        "TARGETS": 378,
+        "USES": 27
+      },
+      "name": "structural_link_counts",
+      "passed": true
+    },
+    {
+      "actual": 1368,
+      "detail": null,
+      "expected": null,
+      "name": "derived_links_present",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "detail": null,
+      "expected": null,
+      "name": "facts_have_citation",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

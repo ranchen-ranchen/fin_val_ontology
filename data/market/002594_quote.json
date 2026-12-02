@@ -1,0 +1,22 @@
+{
+  "company": "002594",
+  "as_of_a": "2026-12-01T13:15:48+08:00",
+  "as_of_h": "2026-12-01T13:00:44+08:00",
+  "a_price_cny": 76.14,
+  "a_prev_close_cny": 75.98,
+  "a_high_cny": 76.55,
+  "a_low_cny": 74.74,
+  "h_price_hkd": 59.25,
+  "h_prev_close_hkd": 59.60,
+  "h_high_hkd": 59.70,
+  "h_low_hkd": 57.25,
+  "hkd_cny": 0.84935,
+  "fx_date": "2026-11-30",
+  "shares_total": 9117197565,
+  "shares_a": 5433797565,
+  "shares_h": 3683400000,
+  "source_a": "Tencent quote sz002594",
+  "source_h": "Tencent quote hk01211",
+  "source_fx": "Frankfurter HKD/CNY 2026-11-30",
+  "note": "A/H prices are intraday snapshots, not closing prices; rerun with updated quote for a fresh valuation."
+}
