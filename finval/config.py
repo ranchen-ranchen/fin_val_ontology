@@ -8,6 +8,8 @@ import yaml
 
 from finval.paths import CONFIG_DIR, company_config_path
 
+DRIVER_REGISTRY_PATH = CONFIG_DIR / "ontology" / "scenario_driver_registry.yaml"
+
 
 @lru_cache(maxsize=8)
 def load_company(code: str) -> dict[str, Any]:
@@ -21,6 +23,18 @@ def load_company(code: str) -> dict[str, Any]:
 def load_chart_of_accounts() -> dict[str, Any]:
     with (CONFIG_DIR / "chart_of_accounts.yaml").open("r", encoding="utf-8") as fh:
         return yaml.safe_load(fh)
+
+
+@lru_cache(maxsize=1)
+def load_driver_registry() -> dict[str, dict[str, Any]]:
+    """Return ``driver_key -> registry metadata`` for scenario drivers."""
+    raw = yaml.safe_load(DRIVER_REGISTRY_PATH.read_text(encoding="utf-8")) or {}
+    out: dict[str, dict[str, Any]] = {}
+    for item in raw.get("metrics", []):
+        key = item.get("key")
+        if key:
+            out[str(key)] = dict(item)
+    return out
 
 
 def account_index(statement: str) -> dict[str, dict[str, Any]]:

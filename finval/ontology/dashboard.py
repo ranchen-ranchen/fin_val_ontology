@@ -83,6 +83,12 @@ def build_data(code: str = "002594") -> dict[str, Any]:
                 "status": action.get("status"),
                 "scenario_id": payload.get("scenario_id"),
                 "new_scenario_id": payload.get("new_scenario_id"),
+                "batch_id": payload.get("batch_id"),
+                "changes": (
+                    payload.get("changes")
+                    if action.get("action_type") == "UpdateAssumptions"
+                    else None
+                ),
                 "metric_key": payload.get("metric_key"),
                 "period": payload.get("period"),
                 "old_value": payload.get("old_value"),
@@ -246,7 +252,7 @@ footer{color:var(--muted);font-size:12px;padding:10px 0 28px}
 
 <section id="actions" class="card">
   <h2>动作审计</h2>
-  <p class="muted small">UpdateAssumption / ApproveScenario / PublishValuation；demo 动作会明确标注。</p>
+  <p class="muted small">UpdateAssumption(s) / ApproveScenario / PublishValuation；demo 动作会明确标注。</p>
   <div id="actionList"></div>
 </section>
 
@@ -323,7 +329,7 @@ function renderAssumptions(){
 }
 function renderActions(){
   const rows=DATA.actions;
-  document.getElementById('actionList').innerHTML=rows.length?`<div class="timeline">${rows.map(a=>`<div class="action"><div class="top"><div><span class="badge ${a.demo?'warn':''}">${esc(a.action_type)}</span> <strong>${esc(a.actor)}</strong> <span class="muted">${esc(a.actor_role)}</span></div><div class="muted small">${esc(a.created_at)}</div></div><p class="small">${esc(a.reason||'')}</p><p class="mono">${esc(a.scenario_id||'')} ${a.metric_key?`· ${esc(a.metric_key)} ${esc(a.period||'')} · ${fmt(a.old_value)} → ${fmt(a.new_value)} ${esc(a.unit||'')}`:''}</p></div>`).join('')}</div>`:'<p class="muted">暂无动作</p>';
+  document.getElementById('actionList').innerHTML=rows.length?`<div class="timeline">${rows.map(a=>`<div class="action"><div class="top"><div><span class="badge ${a.demo?'warn':''}">${esc(a.action_type)}</span> <strong>${esc(a.actor)}</strong> <span class="muted">${esc(a.actor_role)}</span></div><div class="muted small">${esc(a.created_at)}</div></div><p class="small">${esc(a.reason||'')}</p><p class="mono">${esc(a.scenario_id||'')}${a.batch_id?` · ${esc(a.batch_id)}`:''} ${a.metric_key?`· ${esc(a.metric_key)} ${esc(a.period||'')} · ${fmt(a.old_value)} → ${fmt(a.new_value)} ${esc(a.unit||'')}`:''}</p>${a.changes?`<ul class="small mono">${a.changes.map(c=>`<li>${esc(c.metric_key)} ${esc(c.period)}: ${fmt(c.old_value)} → ${fmt(c.new_value)} ${esc(c.unit||'')}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`:'<p class="muted">暂无动作</p>';
 }
 function renderChecks(){
   const p=DATA.pglite;const sum=document.getElementById('checkSummary');

@@ -17,7 +17,9 @@ from finval.paths import DATA_DIR
 
 
 def _json_bytes(payload: Any) -> bytes:
-    return json.dumps(payload, ensure_ascii=False, default=str).encode("utf-8")
+    return json.dumps(
+        payload, ensure_ascii=False, default=str, allow_nan=False
+    ).encode("utf-8")
 
 
 def _summary(store: OntologyStore, code: str) -> dict[str, Any]:
@@ -148,6 +150,11 @@ def make_server(
                     except KeyError:
                         self._error(404, f"event not found: {event_id}")
                     return
+                if path == "/api/drivers":
+                    from finval.agent.overrides import load_driver_registry
+
+                    self._json({"drivers": list(load_driver_registry().values())})
+                    return
                 if path == "/api/scenarios":
                     include_drivers = (query.get("drivers") or ["0"])[0] in {"1", "true", "yes"}
                     rows = []
@@ -241,7 +248,19 @@ def make_server(
                         self._error(404, f"scenario not found: {scenario_id}")
                         return
                     exit_pe = float((query.get("exit_pe") or ["15"])[0])
-                    self._json(store.scenario_rollforward(scenario_id, exit_pe=exit_pe))
+                    overrides_raw = (query.get("overrides") or [None])[0]
+                    overrides = None
+                    if overrides_raw:
+                        try:
+                            overrides = json.loads(overrides_raw)
+                        except json.JSONDecodeError as exc:
+                            self._error(400, f"overrides must be valid JSON: {exc}")
+                            return
+                    self._json(
+                        store.scenario_rollforward(
+                            scenario_id, overrides, exit_pe=exit_pe
+                        )
+                    )
                     return
                 if path == "/api/search":
                     text = (query.get("q") or [""])[0].strip().lower()

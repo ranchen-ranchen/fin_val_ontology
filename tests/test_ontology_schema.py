@@ -16,7 +16,7 @@ def _sql() -> str:
 def test_schema_file_exists_and_declares_version():
     sql = _sql()
     assert "schema_version" in sql
-    assert "0.2.0" in sql
+    assert "0.3.0" in sql
     assert sql.count("$$") % 2 == 0
 
 

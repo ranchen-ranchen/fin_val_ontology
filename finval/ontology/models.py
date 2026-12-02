@@ -56,7 +56,12 @@ LINK_ENDPOINTS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
 
 ACTION_TYPES: dict[str, dict[str, Any]] = {
     "UpdateAssumption": {
-        "description": "修改情景假设，生成新的 draft 版本",
+        "description": "修改单个情景假设，生成新的 draft 版本",
+        "role": "analyst",
+        "writes": ["Assumption", "Scenario"],
+    },
+    "UpdateAssumptions": {
+        "description": "批量修改情景假设，一次生成一个新的 draft 版本",
         "role": "analyst",
         "writes": ["Assumption", "Scenario"],
     },

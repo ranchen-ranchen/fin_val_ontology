@@ -316,7 +316,7 @@ try {
 
   const q5 = await db.query(`
     select count(*)::int as action_count from ontology_action_log
-    where action_type = 'UpdateAssumption'
+    where action_type in ('UpdateAssumption', 'UpdateAssumptions')
   `);
   addCheck(
     'acceptance_q5_assumption_audit_available',
@@ -324,7 +324,7 @@ try {
     '>0',
     q5.rows[0].action_count,
     hasActions
-      ? 'demo action ledger loaded; Q5 should return the UpdateAssumption record'
+      ? 'demo action ledger loaded; Q5 should return the UpdateAssumption(s) record'
       : 'known gap: no action ledger found',
     !hasActions
   );

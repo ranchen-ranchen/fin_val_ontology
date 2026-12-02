@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import urlopen
 
@@ -104,6 +105,40 @@ def test_ttm_valuation_and_rollforward(server):
     assert valuation["pe"] == pytest.approx(18.5832, rel=1e-4)
     roll = _json(server, f"/api/scenarios/{quote('scenario:base:v1', safe='')}/rollforward")
     assert roll["periods"]["FY2027E"]["net_profit_parent_yi"] == pytest.approx(373.5543, rel=1e-4)
+
+
+def test_drivers_and_rollforward_overrides(server):
+    drivers = _json(server, "/api/drivers")["drivers"]
+    assert len(drivers) == 28
+    assert any(
+        row["key"] == "driver_auto_gross_margin" and row["unit"] == "%"
+        for row in drivers
+    )
+
+    overrides = json.dumps(
+        [{"metric": "volume_growth", "period": "FY2027E", "value": -1}]
+    )
+    path = (
+        f"/api/scenarios/{quote('scenario:base:v1', safe='')}/rollforward?"
+        + urlencode({"overrides": overrides})
+    )
+    roll = _json(server, path)
+    assert roll["overrides"][0]["mode"] == "flat"
+    assert roll["overrides"][0]["applied_value"] == pytest.approx(-0.01)
+    assert roll["periods"]["FY2027E"]["net_profit_parent_yi"] == pytest.approx(
+        349.823193, rel=1e-6
+    )
+
+
+def test_invalid_overrides_is_400(server):
+    overrides = json.dumps({"years": {"2099": {"volume_growth": 0.1}}})
+    path = (
+        f"/api/scenarios/{quote('scenario:base:v1', safe='')}/rollforward?"
+        + urlencode({"overrides": overrides})
+    )
+    with pytest.raises(HTTPError) as exc:
+        _get(server, path)
+    assert exc.value.code == 400
 
 
 def test_unknown_endpoint_is_404(server):
