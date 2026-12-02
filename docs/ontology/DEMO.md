@@ -12,7 +12,7 @@ cd ~/work/fin_val_ontology
 python -m pytest -q
 ```
 
-预期：`140 passed`。如果跳过 PGlite 测试，先安装一次：
+预期：`213 passed`。如果跳过 PGlite 测试，先安装一次：
 
 ```bash
 cd tools/ontology_pglite
