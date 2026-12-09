@@ -9,6 +9,8 @@ from finval.cli import build_parser
 from finval.ontology.actions import ActionService
 from finval.ontology.api import OntologyStore
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture
 def action_store(ontology_bundle):

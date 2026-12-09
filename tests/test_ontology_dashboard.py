@@ -3,8 +3,12 @@ from __future__ import annotations
 import json
 import re
 
+import pytest
+
 from finval.cli import build_parser
 from finval.ontology.dashboard import build_dashboard
+
+pytestmark = pytest.mark.requires_extracted
 
 
 def test_dashboard_is_self_contained_and_has_answers(tmp_path):

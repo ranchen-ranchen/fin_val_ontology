@@ -3,7 +3,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from finval.agent.assumptions import main
+
+pytestmark = pytest.mark.requires_raw
 
 DEMO = Path(__file__).parent / "fixtures" / "assumption_proposals_demo.json"
 

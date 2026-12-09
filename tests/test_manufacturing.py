@@ -4,6 +4,8 @@ import pytest
 
 from finval.analysis.manufacturing import build_manufacturing_analysis
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def man():

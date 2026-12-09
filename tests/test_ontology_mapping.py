@@ -14,6 +14,8 @@ from finval.ontology.mapping import (
 from finval.ontology.models import LINK_ENDPOINTS
 from finval.ontology.registry import load_metric_registry
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def _metric_index(bundle):
     return {

@@ -22,6 +22,8 @@ from finval.agent.tools import (
 )
 from finval.serialization import to_jsonable
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def test_summary_and_driver_registry():
     result = summary("002594")

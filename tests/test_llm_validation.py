@@ -14,6 +14,8 @@ from finval.llm.validation import (
     write_proposal_file,
 )
 
+pytestmark = pytest.mark.requires_raw
+
 DEMO = Path(__file__).parent / "fixtures" / "assumption_proposals_demo.json"
 
 

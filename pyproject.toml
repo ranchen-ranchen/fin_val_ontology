@@ -3,10 +3,18 @@ name = "finval"
 version = "0.1.0"
 description = "Auditable fundamentals analysis for A-share companies from official filings"
 readme = "README.md"
+license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.11"
+keywords = ["A-share", "fundamentals", "valuation", "ontology", "financial-statements"]
+classifiers = [
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     "pymupdf>=1.24",
-    "pdfplumber>=0.11",
     "pandas>=2.2",
     "numpy>=1.26",
     "matplotlib>=3.8",
@@ -19,6 +27,14 @@ dependencies = [
     "tabulate>=0.9",
     "fonttools>=4.50",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/ranchen-ranchen/fin_val_ontology"
+Repository = "https://github.com/ranchen-ranchen/fin_val_ontology"
+Issues = "https://github.com/ranchen-ranchen/fin_val_ontology/issues"
 
 [project.scripts]
 finval = "finval.cli:main"
@@ -34,3 +50,7 @@ include = ["finval*"]
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["."]
+markers = [
+    "requires_extracted: needs data/extracted/002594 (run `python -m finval extract --company 002594`)",
+    "requires_raw: needs data/raw/002594 filings (run `python -m finval fetch --company 002594`)",
+]

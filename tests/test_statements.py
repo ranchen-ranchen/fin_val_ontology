@@ -4,6 +4,8 @@ import pytest
 
 from finval.paths import extracted_dir
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def test_fy2025_golden_values(ds):
     assert ds.value("FY2025", "is", "revenue") == 803_964_958

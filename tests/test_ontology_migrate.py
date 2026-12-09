@@ -3,8 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from finval.cli import build_parser
 from finval.ontology.migrate import write_bundle
+
+pytestmark = pytest.mark.requires_extracted
 
 
 def test_write_bundle_outputs_all_sections(ontology_bundle, tmp_path):

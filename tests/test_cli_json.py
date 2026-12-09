@@ -6,6 +6,8 @@ import pytest
 
 from finval.cli import build_parser, main
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def test_parser_exposes_json_and_overrides_flags():
     args = build_parser().parse_args(

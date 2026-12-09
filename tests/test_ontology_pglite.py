@@ -9,6 +9,8 @@ import pytest
 
 from finval.paths import ROOT
 
+pytestmark = pytest.mark.requires_extracted
+
 TOOL = ROOT / "tools" / "ontology_pglite"
 
 

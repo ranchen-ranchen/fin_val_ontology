@@ -4,6 +4,8 @@ import pytest
 
 from finval.analysis.valuation import build_valuation
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def val():

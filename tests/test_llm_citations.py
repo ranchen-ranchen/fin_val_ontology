@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import pytest
+
 from finval.llm.citations import CitationVerifier, normalize_text
+
+pytestmark = pytest.mark.requires_raw
 
 
 def test_normalize_text_removes_whitespace_and_normalizes_width():

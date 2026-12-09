@@ -4,6 +4,8 @@ import pytest
 
 from finval.cli import build_parser
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def test_as_of_respects_known_at(ontology_store):
     objects = ontology_store.as_of("2026-07-01T00:00:00Z")

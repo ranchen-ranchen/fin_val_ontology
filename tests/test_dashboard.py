@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from finval.report.dashboard import build_dashboard
+
+pytestmark = pytest.mark.requires_extracted
 
 
 def test_dashboard_is_offline_and_has_data(tmp_path: Path):

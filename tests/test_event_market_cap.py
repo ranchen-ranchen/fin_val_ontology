@@ -5,6 +5,8 @@ import pytest
 from finval.analysis.event_market_cap import build_event_market_cap
 from finval.analysis.valuation_history import build_valuation_history
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def mc():

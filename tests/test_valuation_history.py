@@ -10,6 +10,8 @@ from finval.analysis.valuation_history import (
 )
 from finval.normalize.dataset import load_dataset
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def hist():

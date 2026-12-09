@@ -7,6 +7,8 @@ import pytest
 from finval.analysis.lagged import build_lagged_analysis, items_table
 from finval.extract.lagged_notes import load_lagged_notes
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def lagged():

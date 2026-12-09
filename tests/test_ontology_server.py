@@ -13,6 +13,8 @@ from finval.ontology.api import OntologyStore
 from finval.ontology.serve import make_server
 from finval.paths import DATA_DIR
 
+pytestmark = pytest.mark.requires_extracted
+
 
 @pytest.fixture(scope="module")
 def server():

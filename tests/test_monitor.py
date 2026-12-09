@@ -8,6 +8,8 @@ from finval.agent.monitor import build_monitor_report, main
 from finval.llm.citations import CitationVerifier
 from finval.llm.validation import validate_proposals
 
+pytestmark = pytest.mark.requires_extracted
+
 
 def test_monitor_flags_expected_checks_and_candidates():
     report = build_monitor_report("002594", "scenario:base:v1")

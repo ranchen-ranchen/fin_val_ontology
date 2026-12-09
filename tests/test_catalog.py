@@ -2,12 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from finval.filings.catalog import _portable_path, _resolve_catalog_path, load_catalog
 from finval.paths import ROOT, raw_dir
 
+pytestmark = pytest.mark.requires_raw
+
 
 def test_catalog_rebases_old_absolute_paths():
-    old = "/home/other/work/fin_val_llm/data/raw/002594/h1/002594_2026_h1.pdf"
+    old = "/tmp/legacy-workspace/data/raw/002594/h1/002594_2026_h1.pdf"
     resolved = _resolve_catalog_path("002594", old)
     assert Path(resolved) == (raw_dir("002594") / "h1" / "002594_2026_h1.pdf").resolve()
     assert Path(resolved).exists()
