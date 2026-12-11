@@ -30,6 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+research = ["langgraph>=1.0", "langgraph-checkpoint-sqlite>=3"]
 
 [project.urls]
 Homepage = "https://github.com/ranchen-ranchen/fin_val_ontology"

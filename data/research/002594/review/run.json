@@ -1,0 +1,44 @@
+{
+  "company": "002594",
+  "schema_version": "review-card-v2",
+  "generated_at": "2026-12-11T12:14:55Z",
+  "events": 51,
+  "event_types": {
+    "corporate": 4,
+    "earnings": 19,
+    "guidance": 8,
+    "policy": 12,
+    "rate": 8
+  },
+  "directions": {
+    "negative": 23,
+    "neutral": 20,
+    "positive": 8
+  },
+  "cards": 7,
+  "documented_cards": 7,
+  "draft_cards": 0,
+  "low_sample_cards": 3,
+  "counterexamples": 25,
+  "cards_with_counterexamples": 7,
+  "promotion_eligible_cards": 7,
+  "fragile_events": 17,
+  "factor_model": {
+    "model_id": "review-market-industry-v2",
+    "target": "market and industry adjusted event-window price return",
+    "price_proxy": "ar_sector: cumulative stock return minus the return predicted by an OLS model on 000300 and 399417",
+    "estimation_window": 120,
+    "gap_days": 10,
+    "market_index": "000300",
+    "sector_index": "399417",
+    "volume_proxy": "event-window average daily volume divided by the trailing 20-day average daily volume; the baseline excludes the reaction day",
+    "volume_note": "Volume is an own-history abnormal-volume proxy, not market/industry adjusted.  Index rebalancing, passive flows, block trades and splits can distort it.",
+    "notes": "Price reaction strips market and industry.  This is a descriptive conditional association with a candidate mechanism chain, not a causal effect, not a significance test, and not a trading signal."
+  },
+  "notes": [
+    "Price reaction strips market and industry only; no style/liquidity adjustment.",
+    "Volume reaction is own-baseline abnormal volume, not market-adjusted.",
+    "Logic chains are candidate mechanisms, not causal identification.",
+    "No significance tests, p-values, q-values, or predictive backtest are attached to cards."
+  ]
+}

@@ -19,10 +19,16 @@ The project separates three things:
 - **Lagged pipeline** — items started but not yet in the P&L, such as CIP, inventory, prepayments, receivables, contract liabilities, and leases.
 - **Valuation and events** — A/H prices, market cap, multiples, reverse-implied ROE, exit-P/E returns, historical multiples, event studies, and a market-cap bridge.
 - **Operations** — production, sales, exports, turnover days, segment margins, capex/FCF/ROIC, and DuPont ROE; no fabricated capacity utilization.
+- **Market-implied expectations** — conditional 2030 profit/EPS, ROE/COE, scenario weights, and reverse-DCF FCF/WACC/growth bundles consistent with the current A/H market cap.
+- **MVP replay** — monthly sales, earnings, and guidance events → market/sector-adjusted consensus check → paper trade → P&L/attribution → structured reasoning record, with an event-type comparison. See [docs/replay/MVP.md](docs/replay/MVP.md).
+- **Review knowledge cards** — conditional event → price/volume reaction records, market/industry-adjusted price proxies, candidate logic chains, explicit assumptions/mechanisms, and failure counterexamples; no significance tests or trading signals. See [docs/research/README.md](docs/research/README.md) §5.12.
+- **Replay ontology** — framework, consensus, assessment, and trade snapshots with `as_of` / `known_at`, typed SQL tables, `v_replay_timeline`, core fact/filing lineage, version chains, a replay action ledger, and a cross-layer PGlite check block. See [docs/replay/ONTOLOGY.md](docs/replay/ONTOLOGY.md).
+- **Narrative layer** — deterministic or gated-LLM narratives over reasoning records, with field-level citations, draft → approved review, and archive gating. See [docs/replay/NARRATIVE.md](docs/replay/NARRATIVE.md).
+- **Replay visualization** — a self-contained HTML view of the six-stage chain: event → model-implied consensus change → market-cap reaction → arbitrage gap → trade plan → trade result, with light/dark themes and a per-event table. See [docs/replay/VISUAL.md](docs/replay/VISUAL.md).
 - **Ontology and audit** — stable IDs, `valid_from` / `known_at`, versioned scenarios and assumptions, an append-only action ledger, metric → fact → filing lineage, and PGlite SQL checks.
 - **Agent layer** — strict JSON CLI/tool gateway and an optional DeepSeek assumption compiler with schema and PDF citation verification.
 
-Status: 43 cataloged filings, 4,513 extracted facts, 51 events, 6,413 ontology objects / 7,741 links, 213 tests. A real DeepSeek smoke test produced 16/16 schema-valid proposals and 26/26 verified citations; that validates the pipeline, not the economic assumptions.
+Status: 43 cataloged filings, 4,513 extracted facts, 51 events, 19 shared CMBs, 6,457 ontology objects / 7,810 links, 7 review knowledge cards, 352 tests. A real DeepSeek smoke test produced 16/16 schema-valid proposals and 26/26 verified citations; that validates the pipeline, not the economic assumptions. See [CHANGELOG.md](CHANGELOG.md) for the 2026-12-11 milestone.
 
 ## Quick start
 
@@ -41,11 +47,26 @@ python -m finval report --company 002594
 
 # Optional: prices, valuation, operations, ontology, dashboards
 python -m finval fetch-prices --company 002594 --start 2021-12-01
+python -m finval fetch-index --name 000300 --secid 1.000300
+python -m finval fetch-index --name 399417 --secid 0.399417
 python -m finval lagged --company 002594
 python -m finval valuation --company 002594
 python -m finval valuation-history --company 002594
+python -m finval implied-expectations --company 002594
+python -m finval mvp-replay --company 002594 --start 2025-02 --end 2026-10
+python -m finval mvp-fundamental --company 002594 --type earnings --start 2022-01 --end 2026-10
+python -m finval mvp-compare --company 002594
+python -m finval mvp-visualize --run-dir output/002594/mvp/<run_id>
+python -m finval mvp-archive --run-dir output/002594/mvp/<run_id>
+python -m finval mvp-timeline --company 002594 --as-of 2026-09-04
+python -m finval mvp-narrate --run-dir output/002594/mvp/<run_id>
+python -m finval mvp-narrative-review --path output/002594/mvp/<run_id>/narratives.jsonl --approve
 python -m finval ontology-migrate --company 002594
 python -m finval ontology-dashboard --company 002594
+python -m finval research-dashboard --company 002594 \
+  --root data/research/002594 --bundle data/ontology/002594
+python -m finval review-run --company 002594 \
+  --root data/research/002594 --out data/research/002594/review
 python -m finval ontology-serve --port 8001   # local, read-only, no auth
 ```
 
@@ -68,6 +89,7 @@ The LLM compiler is disabled by default. Live calls require `ENABLE_LLM=1`, `DEE
 
 - Financial statements and monthly sales: cninfo official disclosures.
 - A-share prices: Eastmoney daily data; H-share quotes: Tencent; FX: Frankfurter.
+- Benchmark indices: CSI 300 (`000300`) and Guozheng New Energy Vehicle (`399417`) via Eastmoney.
 - Events: guidance, corporate actions, policy, and rate events with official source URLs in `config/events/002594_events.yaml`.
 - Filing metadata and extracted facts: `data/catalog/002594_filings.json` and `data/extracted/002594/facts.csv`.
 
@@ -86,13 +108,13 @@ The LLM compiler is disabled by default. Live calls require `ENABLE_LLM=1`, `DEE
 
 ## Architecture and outputs
 
-`finval/` contains `filings/` (cninfo lookup and catalog), `extract/` (PDF → facts), `normalize/`, `analysis/` (unit economics, valuation, events), `model/` (three-statement scenarios), `market/`, `ontology/`, `agent/`, `report/`, and `llm/`. Configuration lives in `config/`.
+`finval/` contains `filings/` (cninfo lookup and catalog), `extract/` (PDF → facts), `normalize/`, `analysis/` (unit economics, valuation, events), `model/` (three-statement scenarios), `market/`, `ontology/`, `agent/`, `review/` (event-reaction distributions and knowledge cards), `report/`, and `llm/`. Configuration lives in `config/`.
 
 `python -m finval report` writes a Chinese report (`report_zh.html` / `.md`), `model.xlsx`, scenario/valuation/operations CSVs, an offline Plotly dashboard, and an audit trail to `output/002594/<run_id>/`. Ontology bundles and the static browser live in `data/ontology/002594/`.
 
 ## Tests
 
-The full suite has **213 tests**. Tests that need generated inputs are marked and skip with a clear reason when those inputs are absent.
+The full suite has **352 tests**. Tests that need generated inputs are marked and skip with a clear reason when those inputs are absent.
 
 ```bash
 # Full suite: requires `finval fetch` and `finval extract` first

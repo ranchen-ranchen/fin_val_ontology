@@ -91,3 +91,109 @@ def valuation_id(security: str, scenario: str, as_of: str) -> str:
     sec = security.removeprefix("security:")
     sc = scenario.removeprefix("scenario:")
     return f"valuation:{sec}:{sc}:{as_of}"
+
+
+def framework_id(
+    code: str, as_of: str, event_type: str, version: int = 1
+) -> str:
+    return f"framework:{code}:{as_of}:{_slug(event_type)}:v{version}"
+
+
+def consensus_id(
+    code: str, as_of: str, event_type: str, version: int = 1
+) -> str:
+    return f"consensus:{code}:{as_of}:{_slug(event_type)}:v{version}"
+
+
+def assessment_id(
+    code: str, as_of: str, event_type: str, period: str, version: int = 1
+) -> str:
+    return (
+        f"assessment:{code}:{as_of}:{_slug(event_type)}:"
+        f"{_slug(period)}:v{version}"
+    )
+
+
+def trade_id(
+    code: str, as_of: str, event_type: str, period: str, version: int = 1
+) -> str:
+    return (
+        f"trade:{code}:{as_of}:{_slug(event_type)}:{_slug(period)}:v{version}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Research memory layer IDs
+# ---------------------------------------------------------------------------
+
+
+def document_id(doc_id: str) -> str:
+    return f"doc:{doc_id.removeprefix('doc:')}"
+
+
+def role_id(name: str, version: int = 1) -> str:
+    return f"role:{_slug(name)}:v{version}"
+
+
+def cmb_id(
+    company: str,
+    role: str,
+    topic: str,
+    date: str,
+    version: int = 1,
+) -> str:
+    company_key = company.removeprefix("company:")
+    role_key = role.removeprefix("role:")
+    return (
+        f"cmb:{company_key}:{_slug(role_key)}:"
+        f"{_slug(topic)}:{date}:v{version}"
+    )
+
+
+def research_session_id(
+    company: str,
+    role: str,
+    topic: str,
+    date: str,
+    version: int = 1,
+) -> str:
+    company_key = company.removeprefix("company:")
+    role_key = role.removeprefix("role:")
+    return (
+        f"research:{company_key}:{_slug(role_key)}:"
+        f"{_slug(topic)}:{date}:v{version}"
+    )
+
+
+def conflict_id(
+    company: str,
+    topic: str,
+    date: str,
+    version: int = 1,
+) -> str:
+    company_key = company.removeprefix("company:")
+    return f"conflict:{company_key}:{_slug(topic)}:{date}:v{version}"
+
+
+def consumption_id(
+    assumption: str,
+    cmb: str,
+    version: int = 1,
+) -> str:
+    assumption_key = _slug(assumption.removeprefix("assumption:"))
+    cmb_key = _slug(cmb.removeprefix("cmb:"))
+    return f"consume:{assumption_key}:{cmb_key}:v{version}"
+
+
+def research_view_id(
+    company: str,
+    view_type: str,
+    key: str,
+    as_of: str,
+    version: int = 1,
+) -> str:
+    company_key = company.removeprefix("company:")
+    return (
+        f"view:{company_key}:{_slug(view_type)}:"
+        f"{_slug(key)}:{as_of}:v{version}"
+    )

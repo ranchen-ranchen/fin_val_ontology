@@ -1,6 +1,7 @@
--- BYD valuation + event ontology MVP — PostgreSQL 15+ schema
--- Version: 0.3.0 (batch assumption actions)
+-- BYD valuation + event ontology + research memory layer — PostgreSQL 15+ schema
+-- Version: 0.5.0 (documents + evidence verification)
 -- Source of truth for design: docs/ontology/BYD_valuation_event_mvp.md
+--                              docs/research/ (research memory layer)
 --
 -- Design notes
 -- ------------
@@ -35,7 +36,7 @@ create table if not exists ontology_schema_meta (
 );
 
 insert into ontology_schema_meta (key, value)
-values ('schema_version', '0.3.0')
+values ('schema_version', '0.5.0')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
 create table ontology_object_type (
@@ -54,7 +55,18 @@ insert into ontology_object_type (object_type, id_prefix, description) values
     ('Event',      'event',      '财报/指引/政策/利率/公司事件'),
     ('Scenario',   'scenario',   '估值情景'),
     ('Assumption', 'assumption', '情景假设'),
-    ('Valuation',  'valuation',  '估值快照');
+    ('Valuation',  'valuation',  '估值快照'),
+    ('FrameworkSnapshot', 'framework',  '某时点的估值框架快照'),
+    ('ConsensusSnapshot', 'consensus',  '某时点市值隐含共识快照'),
+    ('EventAssessment',   'assessment', '事件冲击与共识反应判断'),
+    ('TradeRecord',       'trade',      '纸面交易记录'),
+    ('Document',          'doc',        '研究来源文档（非公告语料）'),
+    ('CognitiveBlock',    'cmb',        '认知记忆块'),
+    ('ResearchRole',      'role',       '研究角色/persona 定义'),
+    ('ResearchSession',   'research',   '一次独立研究的结构化过程记录'),
+    ('Conflict',          'conflict',   '研究结论冲突节点'),
+    ('ConsumptionRecord', 'consume',    '估值消费研究结论的字段级采信记录'),
+    ('ResearchView',      'view',       '治理层预计算研究视图');
 
 create table ontology_link_type (
     link_type     text primary key,
@@ -70,13 +82,30 @@ insert into ontology_link_type
     ('HAS_SECURITY', '{Company}',              '{Security}',              '1:N', true,  '公司拥有上市证券'),
     ('HAS_SEGMENT',  '{Company}',              '{Segment}',               '1:N', true,  '公司拥有报告分部'),
     ('SOURCED_FROM', '{Fact}',                 '{Filing}',                'N:1', true,  '事实来源文件'),
-    ('DERIVED_FROM', '{Metric}',               '{Fact,Metric}',           'N:M', true,  '指标依赖事实或指标'),
+    ('DERIVED_FROM', '{Metric,FrameworkSnapshot,ConsensusSnapshot}', '{Fact,Metric}', 'N:M', true, '指标/快照依赖事实或指标'),
     ('AFFECTS',      '{Event}',                '{Company,Segment,Security}', 'N:M', true, '事件影响对象'),
     ('HAS_IMPACT',   '{Event}',                '{Metric}',                '1:N', true,  '事件对指标的影响'),
     ('ASSUMES',      '{Scenario}',             '{Assumption}',            '1:N', true,  '情景由假设组成'),
     ('TARGETS',      '{Assumption}',           '{Metric,Segment}',        'N:1', true,  '假设作用于指标或分部'),
     ('USES',         '{Valuation}',            '{Scenario,Metric,Security}', 'N:M', true, '估值使用情景/指标/证券'),
-    ('AS_OF',        '{Valuation}',            '{Date}',                  'N:1', false, '估值时点，落为 valuation.as_of 属性');
+    ('AS_OF',        '{Valuation}',            '{Date}',                  'N:1', false, '估值时点，落为 valuation.as_of 属性'),
+    ('FRAMEWORK_OF', '{FrameworkSnapshot}',    '{Company}',               'N:1', true,  '框架快照对应公司'),
+    ('CONSENSUS_OF', '{ConsensusSnapshot}',    '{FrameworkSnapshot}',     'N:1', true,  '共识快照基于框架快照'),
+    ('ASSESSES',     '{EventAssessment}',      '{Event}',                 'N:1', true,  '事件评估针对事件'),
+    ('USES_CONSENSUS', '{EventAssessment}',    '{ConsensusSnapshot}',     'N:1', true,  '事件评估使用共识快照'),
+    ('EXECUTES',     '{TradeRecord}',          '{EventAssessment}',       'N:1', true,  '交易记录执行评估'),
+    ('TRADES_SECURITY', '{TradeRecord}',       '{Security}',              'N:1', true,  '交易记录对应证券'),
+    ('EVIDENCED_BY', '{Event}',                '{Filing}',                'N:1', true,  '事件证据文件'),
+    ('CONSENSUS_FOR', '{ConsensusSnapshot}',   '{Security}',              'N:1', true,  '共识快照对应证券'),
+    ('CITES',        '{CognitiveBlock}',       '{Filing,Document}',       'N:1', true,  '认知块引用证据文档'),
+    ('ABOUT',        '{CognitiveBlock}',       '{Company,Segment,Event,Metric}', 'N:M', true, '认知块主题'),
+    ('PRODUCED_BY',  '{CognitiveBlock}',       '{ResearchSession}',       'N:1', true,  '认知块由研究过程产生'),
+    ('CONFLICT_PARTY', '{Conflict}',           '{CognitiveBlock}',        '1:N', true,  '冲突参与方'),
+    ('CONFLICT_OVER',  '{Conflict}',           '{Company,Segment,Event,Metric}', 'N:M', true, '冲突主题'),
+    ('BASIS_OF',     '{ConsumptionRecord}',    '{Assumption,CognitiveBlock,ResearchView}', 'N:1', true, '消费记录作为假设依据'),
+    ('INFORMED_BY',  '{Assumption}',           '{ConsumptionRecord,CognitiveBlock}', 'N:1', true, '假设受研究结论影响'),
+    ('VIEW_USES',    '{ResearchView}',         '{CognitiveBlock,Fact,Metric,Event}', 'N:M', true, '视图输入'),
+    ('INVALIDATES',  '{Document,CognitiveBlock}', '{CognitiveBlock,ResearchView}', 'N:M', true, '来源或结论失效传播');
 
 -- ---------------------------------------------------------------------------
 -- 1. Generic object identity, versions, links
@@ -391,7 +420,10 @@ create table event (
     version               integer not null default 1,
     company_id            text not null references company(object_id),
     event_key             text not null,
-    event_type            text not null check (event_type in ('earnings', 'guidance', 'policy', 'rate', 'corporate')),
+    event_type            text not null check (event_type in (
+                              'earnings', 'guidance', 'monthly', 'policy', 'rate',
+                              'corporate', 'product', 'capacity', 'financing',
+                              'governance', 'partnership', 'crisis', 'market_entry')),
     announce_date         date not null,
     effective_date        date,
     market_reaction_date  date,
@@ -487,6 +519,336 @@ create index ix_valuation_security_asof on valuation (security_id, as_of desc);
 create index ix_valuation_scenario_asof on valuation (scenario_id, as_of desc);
 
 -- ---------------------------------------------------------------------------
+-- 2b. Replay extension (point-in-time research and paper trading)
+-- ---------------------------------------------------------------------------
+
+create table framework_snapshot (
+    object_id             text primary key references ontology_object(object_id) on delete cascade,
+    version               integer not null default 1,
+    company_id            text not null references company(object_id),
+    event_type            text not null,
+    as_of                 date not null,
+    latest_report         text,
+    source_filing_id      text references filing(object_id),
+    ttm_revenue_yi        numeric,
+    ttm_np_yi             numeric,
+    parent_equity_yi      numeric,
+    pe_ttm                numeric,
+    pb                    numeric,
+    np_per_vehicle_kyuan  numeric,
+    persistence_months    integer,
+    ttm_np_components     jsonb not null default '[]'::jsonb,
+    ttm_revenue_components jsonb not null default '[]'::jsonb,
+    parent_equity_fact_id text references fact(object_id),
+    run_id                text,
+    properties            jsonb not null default '{}'::jsonb,
+    unique (company_id, event_type, as_of, version),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+
+create table consensus_snapshot (
+    object_id         text primary key references ontology_object(object_id) on delete cascade,
+    version           integer not null default 1,
+    framework_id      text not null references framework_snapshot(object_id),
+    event_type        text not null,
+    as_of             date not null,
+    price             numeric,
+    shares            numeric,
+    market_cap_yi     numeric,
+    pe_ttm            numeric,
+    pb                numeric,
+    implied_roe       numeric,
+    implied_np_2030   jsonb not null default '{}'::jsonb,
+    assumptions       jsonb not null default '{}'::jsonb,
+    run_id            text,
+    properties        jsonb not null default '{}'::jsonb,
+    unique (framework_id),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+
+create table event_assessment (
+    object_id           text primary key references ontology_object(object_id) on delete cascade,
+    version             integer not null default 1,
+    event_id            text not null references event(object_id),
+    framework_id        text not null references framework_snapshot(object_id),
+    consensus_id        text not null references consensus_snapshot(object_id),
+    event_type          text not null,
+    as_of               date not null,
+    assessment_label    text not null,
+    assessment_reason   text,
+    decision_trade      boolean not null,
+    decision_reason     text,
+    reasoning_id        text not null,
+    run_id              text,
+    properties          jsonb not null default '{}'::jsonb,
+    unique (event_id, version),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+
+create table trade_record (
+    object_id         text primary key references ontology_object(object_id) on delete cascade,
+    version           integer not null default 1,
+    assessment_id     text not null references event_assessment(object_id),
+    security_id       text not null references security(object_id),
+    event_type        text not null,
+    as_of             date not null,
+    direction         text not null check (direction in ('long', 'short')),
+    entry_day         date not null,
+    entry_price       numeric not null,
+    exit_day          date not null,
+    exit_price        numeric not null,
+    exit_reason       text,
+    holding_days      integer,
+    position_value    numeric,
+    trade_return      numeric,
+    pnl               numeric,
+    equity_after      numeric,
+    reasoning_id      text,
+    run_id            text,
+    properties        jsonb not null default '{}'::jsonb,
+    unique (assessment_id),
+    check (exit_day >= entry_day),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+
+create table replay_action_log (
+    action_id        bigserial primary key,
+    action_type      text not null
+                     check (action_type in ('RecordAssessment', 'ExecuteTrade', 'ApproveNarrative')),
+    actor            text not null,
+    actor_role       text not null default 'system',
+    input            jsonb not null default '{}'::jsonb,
+    output_object_id text,
+    status           text not null default 'recorded',
+    reason           text,
+    run_id           text,
+    created_at       timestamptz not null default now()
+);
+
+create index ix_framework_snapshot_asof on framework_snapshot (as_of desc);
+create index ix_consensus_snapshot_asof on consensus_snapshot (as_of desc);
+create index ix_event_assessment_asof on event_assessment (as_of desc);
+create index ix_trade_record_exit on trade_record (exit_day desc);
+create index ix_replay_action_log_output on replay_action_log (output_object_id);
+create index ix_replay_action_log_type on replay_action_log (action_type, created_at desc);
+
+-- ---------------------------------------------------------------------------
+-- 2c. Research memory extension
+--     Sovereign CMBs, research sessions, conflicts, field-level consumption
+--     records and governance views.  Design: docs/research/ADR-001..008.
+-- ---------------------------------------------------------------------------
+
+create table document (
+    object_id           text primary key references ontology_object(object_id) on delete cascade,
+    version             integer not null default 1,
+    company_id          text references company(object_id),
+    doc_id              text not null unique,
+    source_type         text not null check (source_type in (
+                            'annual_report', 'prospectus', 'announcement', 'website',
+                            'interview', 'media', 'industry_report', 'book',
+                            'patent', 'market_data')),
+    publisher           text,
+    published_at        date,
+    retrieved_at        timestamptz,
+    url                 text,
+    canonical_url       text,
+    local_path          text,
+    sha256              char(64) check (sha256 is null or sha256 ~ '^[0-9a-f]{64}$'),
+    content_hash        char(64) check (content_hash is null or content_hash ~ '^[0-9a-f]{64}$'),
+    parent_doc_id       text,
+    root_source_id      text,
+    author              text,
+    access_method       text not null default 'manual'
+                        check (access_method in ('pdf_text', 'html', 'ocr', 'manual')),
+    ocr_quality         text not null default 'unknown'
+                        check (ocr_quality in ('unknown', 'low', 'medium', 'high')),
+    snapshot_at         timestamptz,
+    text_path           text,
+    language            text not null default 'zh',
+    independence_class  text not null default 'company_primary'
+                        check (independence_class in (
+                            'company_primary', 'regulator_primary',
+                            'independent_media', 'sell_side', 'derivative')),
+    quality_tier        text not null default 'B' check (quality_tier in ('A', 'B', 'C')),
+    license_flag        text not null default 'local_only'
+                        check (license_flag in ('local_only', 'redistributable', 'unknown')),
+    status              text not null default 'active' check (status in ('active', 'retracted')),
+    supersedes_id       text references document(object_id),
+    check (url is not null or local_path is not null),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_document_company_type on document (company_id, source_type);
+create index ix_document_published on document (published_at desc);
+create index ix_document_content_hash on document (content_hash);
+create index ix_document_root_source on document (root_source_id);
+
+create table research_role (
+    object_id          text primary key references ontology_object(object_id) on delete cascade,
+    version            integer not null default 1,
+    slug               text not null,
+    name               text not null,
+    mandate            text not null,
+    perspective        text,
+    source_preferences jsonb not null default '[]'::jsonb,
+    priors             jsonb not null default '{}'::jsonb,
+    status             text not null default 'active' check (status in ('draft', 'active', 'retired')),
+    supersedes_id      text references research_role(object_id),
+    unique (slug, version),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+
+create table research_session (
+    object_id         text primary key references ontology_object(object_id) on delete cascade,
+    version           integer not null default 1,
+    company_id        text not null references company(object_id),
+    role_id           text not null references research_role(object_id),
+    topic             text not null,
+    questions         jsonb not null default '[]'::jsonb,
+    plan              jsonb not null default '{}'::jsonb,
+    sources           jsonb not null default '[]'::jsonb,
+    evidence          jsonb not null default '[]'::jsonb,
+    alternatives      jsonb not null default '[]'::jsonb,
+    counter_evidence  jsonb not null default '[]'::jsonb,
+    conclusion        jsonb not null default '{}'::jsonb,
+    open_questions    jsonb not null default '[]'::jsonb,
+    model             text,
+    prompt_version    text,
+    transcript_path   text,
+    status            text not null default 'draft' check (status in ('draft', 'completed', 'reviewed')),
+    known_at          timestamptz,
+    supersedes_id     text references research_session(object_id),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_research_session_company_topic on research_session (company_id, topic);
+
+create table cognitive_block (
+    object_id                 text primary key references ontology_object(object_id) on delete cascade,
+    version                   integer not null default 1,
+    company_id                text not null references company(object_id),
+    scope                     text not null default 'company',
+    topic                     text not null,
+    claim_type                text not null check (claim_type in (
+                                 'observation', 'causal', 'strategic', 'risk', 'constraint')),
+    claim                     jsonb not null,
+    evidence_sources          jsonb not null default '[]'::jsonb,
+    confidence                text not null check (confidence in ('low', 'medium', 'high')),
+    confidence_basis          text,
+    counterfactual_conditions jsonb not null default '[]'::jsonb,
+    valid_from                date,
+    valid_to                  date,
+    regime_conditions         jsonb not null default '[]'::jsonb,
+    producer_role_id          text not null references research_role(object_id),
+    lineage                   jsonb not null default '{}'::jsonb,
+    status                    text not null default 'private' check (status in (
+                                 'private', 'candidate', 'shared', 'approved',
+                                 'disputed', 'superseded', 'retracted')),
+    promotion_tier            text not null default 'private' check (promotion_tier in (
+                                 'private', 'candidate', 'shared', 'approved')),
+    importance_score          numeric(5,4) check (
+                                 importance_score is null
+                                 or importance_score between 0 and 1),
+    known_at                  timestamptz not null,
+    schema_version            text not null default '1',
+    source_contract_version   text not null default '1',
+    supersedes_id             text references cognitive_block(object_id),
+    check (valid_to is null or valid_from is null or valid_to >= valid_from),
+    check (status <> 'disputed' or promotion_tier <> 'approved'),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_cmb_status on cognitive_block (status);
+create index ix_cmb_role on cognitive_block (producer_role_id);
+create index ix_cmb_known on cognitive_block (known_at desc);
+create index ix_cmb_valid on cognitive_block (valid_from, valid_to);
+create index ix_cmb_claim on cognitive_block using gin (claim);
+
+create table research_view (
+    object_id       text primary key references ontology_object(object_id) on delete cascade,
+    version         integer not null default 1,
+    company_id      text not null references company(object_id),
+    view_type       text not null check (view_type in (
+                        'driver_conditional', 'event_response', 'conflict_index',
+                        'coverage', 'assumption_prior')),
+    view_key        text not null,
+    as_of           date not null,
+    known_at        timestamptz not null,
+    method_version  text not null default '1',
+    inputs          jsonb not null default '[]'::jsonb,
+    sample_size     integer check (sample_size is null or sample_size >= 0),
+    low_sample      boolean not null default false,
+    uncertainty     jsonb not null default '{}'::jsonb,
+    payload         jsonb not null default '{}'::jsonb,
+    status          text not null default 'fresh' check (status in ('fresh', 'stale', 'invalidated')),
+    supersedes_id   text references research_view(object_id),
+    unique (company_id, view_type, view_key, as_of, version),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_research_view_key on research_view (company_id, view_type, view_key, as_of desc);
+
+create table conflict (
+    object_id         text primary key references ontology_object(object_id) on delete cascade,
+    version           integer not null default 1,
+    company_id        text not null references company(object_id),
+    topic             text not null,
+    dimension         text not null check (dimension in (
+                          'factual', 'causal', 'magnitude', 'timing',
+                          'confidence', 'scope')),
+    materiality       text not null default 'medium' check (materiality in ('high', 'medium', 'low')),
+    status            text not null default 'open' check (status in (
+                          'open', 'evidence-needed', 'scenario-split',
+                          'resolved', 'unresolvable')),
+    resolution_policy text,
+    scenario_mapping  jsonb not null default '{}'::jsonb,
+    rationale         text,
+    known_at          timestamptz not null,
+    reviewer          text,
+    supersedes_id     text references conflict(object_id),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_conflict_status on conflict (status);
+create index ix_conflict_topic on conflict (company_id, topic);
+
+create table consumption_record (
+    object_id               text primary key references ontology_object(object_id) on delete cascade,
+    version                 integer not null default 1,
+    consumer_role           text not null,
+    cmb_id                  text references cognitive_block(object_id),
+    view_id                 text references research_view(object_id),
+    field_decisions         jsonb not null default '{}'::jsonb,
+    resulting_assumption_id text references assumption(object_id),
+    conditions              jsonb not null default '[]'::jsonb,
+    rationale               text,
+    as_of                   date not null,
+    known_at                timestamptz not null,
+    status                  text not null default 'draft' check (status in (
+                                'draft', 'accepted', 'overridden', 'rejected')),
+    supersedes_id           text references consumption_record(object_id),
+    check (cmb_id is not null or view_id is not null),
+    foreign key (object_id, version) references ontology_object_version(object_id, version)
+);
+create index ix_consumption_cmb on consumption_record (cmb_id);
+create index ix_consumption_view on consumption_record (view_id);
+create index ix_consumption_assumption on consumption_record (resulting_assumption_id);
+
+create table research_action_log (
+    action_id        bigserial primary key,
+    action_type      text not null check (action_type in (
+                         'RecordCMB', 'VerifyEvidence', 'RegisterConflict',
+                         'PromoteCMB', 'DemoteCMB', 'ConsumeCMB',
+                         'DeriveAssumption', 'ApproveAssumption')),
+    actor            text not null,
+    actor_role       text not null default 'system',
+    input            jsonb not null default '{}'::jsonb,
+    output_object_id text,
+    status           text not null default 'succeeded' check (status in (
+                         'succeeded', 'failed', 'rejected')),
+    reason           text,
+    run_id           text,
+    created_at       timestamptz not null default now()
+);
+create index ix_research_action_log_output on research_action_log (output_object_id);
+create index ix_research_action_log_type on research_action_log (action_type, created_at desc);
+
+-- ---------------------------------------------------------------------------
 -- 3. Enforce that a typed row points at the right object type
 -- ---------------------------------------------------------------------------
 
@@ -531,6 +893,28 @@ create trigger trg_assumption_type before insert or update on assumption
 for each row execute function ontology_enforce_typed_object_type('Assumption');
 create trigger trg_valuation_type before insert or update on valuation
 for each row execute function ontology_enforce_typed_object_type('Valuation');
+create trigger trg_framework_snapshot_type before insert or update on framework_snapshot
+for each row execute function ontology_enforce_typed_object_type('FrameworkSnapshot');
+create trigger trg_consensus_snapshot_type before insert or update on consensus_snapshot
+for each row execute function ontology_enforce_typed_object_type('ConsensusSnapshot');
+create trigger trg_event_assessment_type before insert or update on event_assessment
+for each row execute function ontology_enforce_typed_object_type('EventAssessment');
+create trigger trg_trade_record_type before insert or update on trade_record
+for each row execute function ontology_enforce_typed_object_type('TradeRecord');
+create trigger trg_document_type before insert or update on document
+for each row execute function ontology_enforce_typed_object_type('Document');
+create trigger trg_research_role_type before insert or update on research_role
+for each row execute function ontology_enforce_typed_object_type('ResearchRole');
+create trigger trg_research_session_type before insert or update on research_session
+for each row execute function ontology_enforce_typed_object_type('ResearchSession');
+create trigger trg_cognitive_block_type before insert or update on cognitive_block
+for each row execute function ontology_enforce_typed_object_type('CognitiveBlock');
+create trigger trg_research_view_type before insert or update on research_view
+for each row execute function ontology_enforce_typed_object_type('ResearchView');
+create trigger trg_conflict_type before insert or update on conflict
+for each row execute function ontology_enforce_typed_object_type('Conflict');
+create trigger trg_consumption_record_type before insert or update on consumption_record
+for each row execute function ontology_enforce_typed_object_type('ConsumptionRecord');
 
 -- An assumption may target a Segment (e.g. auto gross margin) or a Metric
 -- value.  When metric_key is present the target must be a Metric object.
@@ -662,6 +1046,166 @@ select
 from valuation v
 join security s on s.object_id = v.security_id
 join scenario sc on sc.object_id = v.scenario_id;
+
+create view v_replay_timeline as
+select
+    a.object_id              as assessment_id,
+    a.event_type,
+    a.as_of,
+    coalesce(e.properties->>'period', '') as period,
+    (e.properties->>'surprise')::numeric  as surprise,
+    a.assessment_label,
+    a.decision_trade,
+    e.object_id              as event_id,
+    e.title,
+    t.object_id              as trade_id,
+    t.entry_day,
+    t.exit_day,
+    t.trade_return,
+    t.pnl,
+    (aov.known_at)::date     as assessment_known_at,
+    (tov.known_at)::date     as trade_known_at
+from event_assessment a
+join ontology_object_version aov
+  on aov.object_id = a.object_id and aov.version = a.version
+join event e on e.object_id = a.event_id
+left join trade_record t on t.assessment_id = a.object_id
+left join ontology_object_version tov
+  on tov.object_id = t.object_id and tov.version = t.version;
+
+-- Replay timeline as of a cutoff date.  An assessment is visible on its
+-- known_at date; a trade outcome is visible only on/after its exit known_at.
+create or replace function ontology_replay_timeline(p_cutoff date)
+returns table (
+    assessment_id text,
+    event_type text,
+    period text,
+    surprise numeric,
+    assessment_label text,
+    decision_trade boolean,
+    trade_id text,
+    trade_return numeric,
+    pnl numeric,
+    exit_day date
+)
+language sql
+stable
+as $$
+    select
+        a.object_id,
+        a.event_type,
+        coalesce(e.properties->>'period', ''),
+        (e.properties->>'surprise')::numeric,
+        a.assessment_label,
+        a.decision_trade,
+        t.object_id,
+        case when t.object_id is null then null else t.trade_return end,
+        case when t.object_id is null then null else t.pnl end,
+        case when t.object_id is null then null else t.exit_day end
+    from event_assessment a
+    join ontology_object_version aov
+      on aov.object_id = a.object_id and aov.version = a.version
+    join event e on e.object_id = a.event_id
+    left join trade_record t on t.assessment_id = a.object_id
+    left join ontology_object_version tov
+      on tov.object_id = t.object_id and tov.version = t.version
+    where (aov.known_at)::date <= p_cutoff
+      and (t.object_id is null or (tov.known_at)::date <= p_cutoff)
+    order by a.as_of, a.event_type, a.object_id;
+$$;
+
+-- Research memory read models.
+create view v_cmb_current as
+select distinct on (v.object_id)
+    v.object_id,
+    v.version,
+    v.company_id,
+    v.scope,
+    v.topic,
+    v.claim_type,
+    v.confidence,
+    v.status,
+    v.promotion_tier,
+    v.importance_score,
+    v.producer_role_id,
+    v.valid_from,
+    v.valid_to,
+    v.known_at
+from cognitive_block v
+order by v.object_id, v.version desc;
+
+create view v_cmb_evidence as
+select
+    c.object_id              as cmb_id,
+    l.to_object_id           as source_id,
+    case when l.to_object_id like 'filing:%' then 'Filing' else 'Document' end as source_kind,
+    l.properties->>'page'              as page,
+    l.properties->>'paragraph'         as paragraph,
+    l.properties->>'quote'             as quote,
+    l.properties->>'verification_level' as verification_level,
+    l.properties->>'support'           as support,
+    l.properties->>'independence'      as independence
+from cognitive_block c
+join ontology_link l
+  on l.from_object_id = c.object_id
+ and l.link_type = 'CITES';
+
+create view v_conflict_index as
+select
+    c.object_id        as conflict_id,
+    c.company_id,
+    c.topic,
+    c.dimension,
+    c.materiality,
+    c.status,
+    c.scenario_mapping,
+    c.known_at,
+    c.reviewer,
+    count(p.to_object_id)::int as party_count
+from conflict c
+left join ontology_link p
+  on p.from_object_id = c.object_id
+ and p.link_type = 'CONFLICT_PARTY'
+group by c.object_id, c.company_id, c.topic, c.dimension, c.materiality,
+         c.status, c.scenario_mapping, c.known_at, c.reviewer;
+
+create view v_research_view_latest as
+select distinct on (company_id, view_type, view_key)
+    object_id,
+    version,
+    company_id,
+    view_type,
+    view_key,
+    as_of,
+    known_at,
+    method_version,
+    sample_size,
+    low_sample,
+    uncertainty,
+    payload,
+    status
+from research_view
+order by company_id, view_type, view_key, as_of desc, version desc;
+
+create view v_consumption_lineage as
+select
+    cr.object_id               as consumption_id,
+    cr.consumer_role,
+    cr.cmb_id,
+    cb.topic                   as cmb_topic,
+    cb.status                  as cmb_status,
+    cr.view_id,
+    rv.view_type,
+    cr.resulting_assumption_id,
+    a.metric_key,
+    a.period,
+    cr.status,
+    cr.as_of,
+    cr.known_at
+from consumption_record cr
+left join cognitive_block cb on cb.object_id = cr.cmb_id
+left join research_view rv on rv.object_id = cr.view_id
+left join assumption a on a.object_id = cr.resulting_assumption_id;
 
 -- TTM from facts in canonical 千元.  For interim periods the formula is
 -- FY(previous) + current YTD - prior-year YTD.  Facts are selected by the
@@ -819,6 +1363,38 @@ as $$
         where w.depth < p_max_depth
     )
     select dependency_id, link_type, depth from walk;
+$$;
+
+-- Recursive lineage for one cognitive block: CITES evidence / DERIVED_FROM
+-- upstream CMB, Fact or Event.  The path array prevents cycles.
+create or replace function ontology_cmb_lineage(p_cmb_id text, p_max_depth integer default 10)
+returns table (dependency_id text, link_type text, depth integer)
+language sql
+stable
+as $$
+    with recursive walk as (
+        select
+            l.to_object_id as dependency_id,
+            l.link_type,
+            1 as depth,
+            array[l.from_object_id, l.to_object_id] as path
+        from ontology_link l
+        where l.from_object_id = p_cmb_id
+          and l.link_type in ('CITES', 'DERIVED_FROM')
+        union all
+        select
+            l.to_object_id,
+            l.link_type,
+            w.depth + 1,
+            w.path || l.to_object_id
+        from walk w
+        join ontology_link l
+          on l.from_object_id = w.dependency_id
+         and l.link_type in ('CITES', 'DERIVED_FROM')
+        where w.depth < p_max_depth
+          and not (l.to_object_id = any (w.path))
+    )
+    select distinct dependency_id, link_type, depth from walk;
 $$;
 
 commit;

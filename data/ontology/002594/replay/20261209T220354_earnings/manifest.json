@@ -1,0 +1,78 @@
+{
+  "as_of_max": "2026-11-02",
+  "as_of_min": "2022-08-31",
+  "company": "002594",
+  "core_schema_version": "0.3.0",
+  "counts": {
+    "links": 90,
+    "links_by_type": {
+      "AFFECTS": 18,
+      "ASSESSES": 18,
+      "CONSENSUS_OF": 18,
+      "FRAMEWORK_OF": 18,
+      "USES_CONSENSUS": 18
+    },
+    "narratives": 0,
+    "narratives_skipped_draft": 18,
+    "objects": 74,
+    "objects_by_type": {
+      "Company": 1,
+      "ConsensusSnapshot": 18,
+      "Event": 18,
+      "EventAssessment": 18,
+      "FrameworkSnapshot": 18,
+      "Security": 1
+    },
+    "reasoning": 18
+  },
+  "event_type": "earnings",
+  "files": {
+    "assessments.jsonl": 18,
+    "companies.jsonl": 1,
+    "consensuses.jsonl": 18,
+    "events.jsonl": 18,
+    "frameworks.jsonl": 18,
+    "links.jsonl": 90,
+    "narratives.jsonl": 0,
+    "objects.jsonl": 74,
+    "reasoning.jsonl": 18,
+    "securities.jsonl": 1,
+    "trades.jsonl": 0
+  },
+  "generated_at": "2026-12-09T14:04:01+00:00",
+  "notes": [
+    "Replay extension; the core ontology schema still seeds the four new types.",
+    "No typed SQL tables are added yet; generic ontology_object/ontology_object_version can hold these rows.",
+    "Assessment known_at is the event day; TradeRecord known_at is the exit day.",
+    "Reasoning records are stored as a separate JSONL and referenced by reasoning_id.",
+    "Only human-approved narratives are archived; draft narratives stay in the replay run directory."
+  ],
+  "parity": {
+    "checks": [
+      {
+        "actual": [],
+        "name": "object_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "object_id_prefixes",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_endpoints",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "replay_schema_version": "0.1.0",
+  "run_id": "20261209T220354_earnings",
+  "source_run": "output/002594/mvp/20261209T220353_comparison/20261209T220354_earnings"
+}

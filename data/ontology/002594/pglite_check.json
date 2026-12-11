@@ -1,6 +1,6 @@
 {
   "engine": "PGlite (PostgreSQL-compatible WASM)",
-  "generated_at": "2026-12-02T03:32:39.777Z",
+  "generated_at": "2026-12-10T10:15:09.447Z",
   "counts": {
     "objects": 6413,
     "object_versions": 6413,
@@ -337,7 +337,7 @@
       "passed": true,
       "expected": ">0",
       "actual": 1,
-      "detail": "demo action ledger loaded; Q5 should return the UpdateAssumption record",
+      "detail": "demo action ledger loaded; Q5 should return the UpdateAssumption(s) record",
       "known_gap": false
     },
     {
@@ -365,6 +365,248 @@
       "known_gap": false
     }
   ],
+  "replay": {
+    "present": true,
+    "passed": true,
+    "counts": {
+      "objects": 580,
+      "core_objects": 117,
+      "links": 1555,
+      "events": 46,
+      "frameworks": 138,
+      "consensuses": 138,
+      "assessments": 138,
+      "trades": 3,
+      "actions": 94,
+      "facts": 75,
+      "filings": 40
+    },
+    "checks": [
+      {
+        "name": "replay:objects_loaded",
+        "passed": true,
+        "expected": 580,
+        "actual": 580,
+        "known_gap": false
+      },
+      {
+        "name": "replay:core_objects_loaded",
+        "passed": true,
+        "expected": 117,
+        "actual": 117,
+        "known_gap": false
+      },
+      {
+        "name": "replay:links_loaded",
+        "passed": true,
+        "expected": 1555,
+        "actual": 1555,
+        "known_gap": false
+      },
+      {
+        "name": "replay:events_loaded",
+        "passed": true,
+        "expected": 46,
+        "actual": 46,
+        "known_gap": false
+      },
+      {
+        "name": "replay:frameworks_loaded",
+        "passed": true,
+        "expected": 138,
+        "actual": 138,
+        "known_gap": false
+      },
+      {
+        "name": "replay:consensuses_loaded",
+        "passed": true,
+        "expected": 138,
+        "actual": 138,
+        "known_gap": false
+      },
+      {
+        "name": "replay:assessments_loaded",
+        "passed": true,
+        "expected": 138,
+        "actual": 138,
+        "known_gap": false
+      },
+      {
+        "name": "replay:trades_loaded",
+        "passed": true,
+        "expected": 3,
+        "actual": 3,
+        "known_gap": false
+      },
+      {
+        "name": "replay:actions_loaded",
+        "passed": true,
+        "expected": 94,
+        "actual": 94,
+        "known_gap": false
+      },
+      {
+        "name": "replay:facts_loaded",
+        "passed": true,
+        "expected": 75,
+        "actual": 75,
+        "known_gap": false
+      },
+      {
+        "name": "replay:filings_loaded",
+        "passed": true,
+        "expected": 40,
+        "actual": 40,
+        "known_gap": false
+      },
+      {
+        "name": "replay:external_core_references_resolved",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:typed_object_type_mismatch",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:link_integrity",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:assessment_visible_before_exit",
+        "passed": true,
+        "expected": ">0",
+        "actual": 126,
+        "known_gap": false
+      },
+      {
+        "name": "replay:trade_hidden_before_exit",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:trade_visible_after_exit",
+        "passed": true,
+        "expected": ">=1",
+        "actual": 3,
+        "known_gap": false
+      },
+      {
+        "name": "replay:trade_return_available",
+        "passed": true,
+        "expected": "not null",
+        "actual": "-0.0669885583524028",
+        "known_gap": false
+      },
+      {
+        "name": "replay:ttm_np_matches_core_facts",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:ttm_revenue_matches_core_facts",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:parent_equity_matches_core_fact",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:source_filing_resolves",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:source_filing_coverage",
+        "passed": true,
+        "expected": ">0",
+        "actual": 46,
+        "known_gap": false
+      },
+      {
+        "name": "replay:source_filing_sha256_matches",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:event_filing_sha256_matches",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:derived_from_links_present",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:consensus_pe_matches_market_cap",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:consensus_for_links_present",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:evidenced_by_links_present",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:action_types_known",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      },
+      {
+        "name": "replay:assessment_actions_present",
+        "passed": true,
+        "expected": 0,
+        "actual": 0,
+        "known_gap": false
+      }
+    ]
+  },
+  "research": {
+    "present": false,
+    "passed": true,
+    "counts": {},
+    "checks": []
+  },
   "known_gaps": [],
   "passed": true
 }

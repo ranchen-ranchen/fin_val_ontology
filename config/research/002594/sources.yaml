@@ -1,0 +1,343 @@
+# Curated source plan for the BYD research memory layer.
+#
+# filing entries already exist in the cninfo filing catalog; they are listed
+# for reference and are not copied into DocumentStore.  document entries are
+# external or non-catalog sources; local_path is resolved relative to the repo
+# root, and pending entries must be verified before ingestion.
+version: 1
+company: "002594"
+source_contract_version: "1"
+
+sources:
+  - source_id: filing:fy2025_annual
+    kind: filing
+    source_type: annual_report
+    title: 2025年年度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2026-03-28"
+    local_path: data/raw/002594/annual/002594_2025_annual.pdf
+    url: http://static.cninfo.com.cn/finalpage/2026-03-28/1225045351.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+    notes: 已存在于巨潮 filing catalog；用于 L1 页码/原文核验。
+
+  - source_id: filing:fy2024_annual
+    kind: filing
+    source_type: annual_report
+    title: 2024年年度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2025-03-25"
+    local_path: data/raw/002594/annual/002594_2024_annual.pdf
+    url: http://static.cninfo.com.cn/finalpage/2025-03-25/1222881496.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: filing:h1_2026
+    kind: filing
+    source_type: annual_report
+    title: 2026年半年度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2026-08-29"
+    local_path: data/raw/002594/h1/002594_2026_h1.pdf
+    url: http://static.cninfo.com.cn/finalpage/2026-08-29/1225531835.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: filing:q3_2026
+    kind: filing
+    source_type: announcement
+    title: 2026年第三季度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2026-10-30"
+    local_path: data/raw/002594/q3/002594_2026_q3.pdf
+    url: http://static.cninfo.com.cn/finalpage/2026-10-30/1225641442.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: doc:place-plan-2025
+    kind: document
+    source_type: announcement
+    title: H股配售公告
+    publisher: 比亚迪股份有限公司
+    published_at: "2025-03-04"
+    local_path: data/raw/002594/place_plan.pdf
+    url: http://static.cninfo.com.cn/finalpage/2025-03-04/1222697886.pdf
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: doc:place-done-2025
+    kind: document
+    source_type: announcement
+    title: H股配售完成公告
+    publisher: 比亚迪股份有限公司
+    published_at: "2025-03-12"
+    local_path: data/raw/002594/place_done.pdf
+    url: http://static.cninfo.com.cn/finalpage/2025-03-12/1222768846.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: doc:split-2025
+    kind: document
+    source_type: announcement
+    title: 2025年资本公积转增股本/拆股公告
+    publisher: 比亚迪股份有限公司
+    published_at: "2025-07-22"
+    local_path: data/raw/002594/split_2025.pdf
+    url: http://static.cninfo.com.cn/finalpage/2025-07-22/1224237000.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+
+  - source_id: doc:voluntary-2026
+    kind: document
+    source_type: announcement
+    title: 关于被列入美国国防部中国军工企业名单的自愿公告
+    publisher: 比亚迪股份有限公司
+    published_at: "2026-06-10"
+    local_path: data/raw/002594/voluntary_2026.pdf
+    url: http://static.cninfo.com.cn/finalpage/2026-06-10/1225361412.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P1
+    status: available
+
+  - source_id: doc:prospectus-2011-a
+    kind: document
+    source_type: prospectus
+    title: A股招股说明书（2011）
+    publisher: 比亚迪股份有限公司
+    published_at: "2011-06-20"
+    local_path: data/raw/002594/external/prospectus_2011.pdf
+    url: http://static.cninfo.com.cn/finalpage/2011-06-20/59572512.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+    notes: 巨潮快照已下载；用于早期垂直整合与业务演化的 L1 定位。
+
+  - source_id: doc:fy2020-annual
+    kind: document
+    source_type: annual_report
+    title: 2020年年度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2021-03-30"
+    local_path: data/raw/002594/annual/002594_2020_annual.pdf
+    url: http://static.cninfo.com.cn/finalpage/2021-03-30/1209476375.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+    notes: 刀片电池发布的公司一手披露；用于 2020 技术节点 CMB。
+
+  - source_id: doc:fy2021-annual
+    kind: document
+    source_type: annual_report
+    title: 2021年年度报告
+    publisher: 比亚迪股份有限公司
+    published_at: "2022-03-30"
+    local_path: data/raw/002594/annual/002594_2021_annual.pdf
+    url: http://static.cninfo.com.cn/finalpage/2022-03-30/1212730520.PDF
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: available
+    notes: DM-i 发布与三款车型的公司一手披露；用于 2021 技术节点 CMB。
+
+  - source_id: doc:prospectus-2002-h
+    kind: document
+    source_type: prospectus
+    title: H股招股说明书（2002）
+    publisher: 比亚迪股份有限公司
+    published_at: "2002-07-01"
+    url: null
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P1
+    status: pending
+    notes: 待核实 HKEXnews URL。
+
+  - source_id: doc:blade-battery-2020
+    kind: document
+    source_type: announcement
+    title: 刀片电池发布相关材料
+    publisher: 比亚迪股份有限公司
+    published_at: "2020-03-29"
+    url: null
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: pending
+    notes: 待核实官方公告/新闻稿来源。
+
+  - source_id: doc:dmi-2021
+    kind: document
+    source_type: announcement
+    title: DM-i 超级混动发布相关材料
+    publisher: 比亚迪股份有限公司
+    published_at: "2021-01-11"
+    url: null
+    independence_class: company_primary
+    quality_tier: A
+    license_flag: local_only
+    priority: P0
+    status: pending
+    notes: 待核实官方材料。
+
+  - source_id: doc:interview-wang-1
+    kind: document
+    source_type: interview
+    title: 管理层/王传福访谈（待筛选）
+    publisher: null
+    published_at: null
+    url: null
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: unknown
+    priority: P0
+    status: pending
+    notes: 需选择可合法保存的 1–2 篇公开访谈。
+
+  - source_id: doc:official-milestones
+    kind: document
+    source_type: website
+    title: 比亚迪官网发展历程
+    publisher: 比亚迪股份有限公司
+    published_at: null
+    url: https://www.byd.com/
+    independence_class: company_primary
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: pending
+    notes: 需抓取快照并保留获取时间。
+
+  - source_id: doc:people-daily-vertical
+    kind: document
+    source_type: media
+    title: 人民网：比亚迪垂直整合与自研自产链条
+    publisher: 人民网
+    published_at: "2026-10-01"
+    local_path: data/raw/002594/external/people_daily.html
+    url: http://finance.people.com.cn/BIG5/n1/2026/1001/c1004-40808666.html
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 传统中文页面；用于垂直整合 CMB 的独立佐证；仅本地只读。
+
+  - source_id: doc:jjckb-tech
+    kind: document
+    source_type: media
+    title: 经济参考报：技术为王 成就梦想
+    publisher: 经济参考报
+    published_at: "2026-10-29"
+    local_path: data/raw/002594/external/jjckb.html
+    url: http://www.jjckb.cn/20261029/fed084bbbf7549479e3f64855ed5b437/c.html
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 新华社《经济参考报》报道；用于垂直整合与自主配套率佐证。
+
+  - source_id: doc:fortunechina-byd
+    kind: document
+    source_type: media
+    title: 财富中文网：曾毓群与王传福在回答不同的问题
+    publisher: 财富中文网
+    published_at: "2026-04-24"
+    local_path: data/raw/002594/external/fortunechina.html
+    url: https://www.fortunechina.com/shangye/c/2026-04/24/content_473526.htm
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 引用荣鼎咨询“核心零部件将近80%为自产”；用于独立佐证。
+
+  - source_id: doc:jingjiribao-wang
+    kind: document
+    source_type: media
+    title: 经济日报：造车路上技术控——王传福
+    publisher: 经济日报
+    published_at: "2025-04-27"
+    local_path: data/raw/002594/external/jingjiribao.html
+    url: http://www.jingjiribao.cn/static/detail.jsp?id=583202
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 王传福人物报道；含早期电子业务垂直整合的直接引语。
+
+  - source_id: doc:36kr-byd
+    kind: document
+    source_type: media
+    title: "36Kr: AI Finally Waits for Wang Chuanfu"
+    publisher: 36Kr
+    published_at: "2026-05-29"
+    local_path: data/raw/002594/external/36kr.html
+    url: https://eu.36kr.com/en/p/3830057055281411
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P2
+    status: available
+    notes: 英文深度报道；提到 2008 年“极端垂直整合”判断，可用于历史叙事佐证。
+
+  - source_id: doc:people-daily-blade-2020
+    kind: document
+    source_type: media
+    title: 人民网：“刀片电池”问世 支持新能源汽车续航600公里
+    publisher: 人民网
+    published_at: "2020-03-30"
+    local_path: data/raw/002594/external/people_daily_blade.html
+    url: https://m.people.cn/n4/2020/0330/c4051-13825806.html
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 科技日报稿件，人民网转载；用于刀片电池 CMB 的独立佐证。
+
+  - source_id: doc:cnr-dmi-2021
+    kind: document
+    source_type: media
+    title: 央广网：比亚迪DM-i超级混动发布
+    publisher: 央广网
+    published_at: "2021-01-13"
+    local_path: data/raw/002594/external/cnr_dmi.html
+    url: http://sz.cnr.cn/szfwgb/shms/20210113/t20210113_525389729.shtml
+    independence_class: independent_media
+    quality_tier: B
+    license_flag: local_only
+    priority: P1
+    status: available
+    notes: 央广网深圳报道；用于 DM-i CMB 的独立佐证；页面为 GB2312 编码。

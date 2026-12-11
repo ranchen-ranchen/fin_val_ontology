@@ -1,0 +1,105 @@
+{
+  "archive_dir": "/home/omen/work/fin_val_ontology/data/ontology/002594/replay/20261209T223314_guidance",
+  "as_of_max": "2025-04-09",
+  "as_of_min": "2022-07-15",
+  "company": "002594",
+  "core_schema_version": "0.3.0",
+  "counts": {
+    "actions": 7,
+    "links": 86,
+    "links_by_type": {
+      "AFFECTS": 7,
+      "ASSESSES": 7,
+      "CONSENSUS_FOR": 7,
+      "CONSENSUS_OF": 7,
+      "DERIVED_FROM": 44,
+      "FRAMEWORK_OF": 7,
+      "USES_CONSENSUS": 7
+    },
+    "narratives": 0,
+    "narratives_skipped_draft": 0,
+    "objects": 28,
+    "objects_by_type": {
+      "ConsensusSnapshot": 7,
+      "Event": 7,
+      "EventAssessment": 7,
+      "FrameworkSnapshot": 7
+    },
+    "reasoning": 7
+  },
+  "event_type": "guidance",
+  "files": {
+    "action_log.jsonl": 7,
+    "assessments.jsonl": 7,
+    "consensuses.jsonl": 7,
+    "events.jsonl": 7,
+    "external_objects.jsonl": 32,
+    "frameworks.jsonl": 7,
+    "links.jsonl": 86,
+    "narratives.jsonl": 0,
+    "objects.jsonl": 28,
+    "reasoning.jsonl": 7,
+    "trades.jsonl": 0
+  },
+  "generated_at": "2026-12-09T14:33:35+00:00",
+  "lineage": {
+    "derived_fact_links": 44,
+    "events_with_filing": 0,
+    "evidenced_by_links": 0,
+    "external_objects": 32,
+    "frameworks_complete": 4,
+    "frameworks_with_source_filing": 7
+  },
+  "notes": [
+    "Replay extension; the core ontology schema seeds the four replay types.",
+    "Company, security, filing and fact objects stay in the core bundle; the archive references them and records them in external_objects.jsonl.",
+    "Framework/consensus snapshots derive from exact core fact IDs; events point at their evidence filing.",
+    "Assessment known_at is the event day; TradeRecord known_at is the exit day.",
+    "Reasoning records are stored as a separate JSONL and referenced by reasoning_id.",
+    "Only human-approved narratives are archived; draft narratives stay in the replay run directory.",
+    "Re-archiving the same event produces a new version with supersedes_version and a unique archive directory."
+  ],
+  "parity": {
+    "checks": [
+      {
+        "actual": [],
+        "name": "object_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "object_id_prefixes",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_endpoints",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "external_object_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "external_objects_not_duplicated",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "replay_schema_version": "0.2.0",
+  "run_id": "20261209T223314_guidance",
+  "source_run": "output/002594/mvp/20261209T223313_comparison/20261209T223314_guidance",
+  "versions": {
+    "max": 3,
+    "min": 3,
+    "superseded_objects": 28
+  }
+}

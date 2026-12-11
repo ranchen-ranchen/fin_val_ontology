@@ -1,0 +1,33 @@
+{
+  "company": "002594",
+  "counts": {
+    "actions": 88,
+    "cmbs": 19,
+    "cmbs_by_status": {
+      "shared": 19
+    },
+    "conflicts": 0,
+    "consumptions": 3,
+    "documents": 14,
+    "links": 7553,
+    "links_added": 69,
+    "objects": 6329,
+    "objects_added": 44,
+    "roles": 5,
+    "views": 3
+  },
+  "files": {
+    "cognitive_blocks.jsonl": 19,
+    "conflicts.jsonl": 0,
+    "consumption_records.jsonl": 3,
+    "documents.jsonl": 14,
+    "research_action_log.jsonl": 88,
+    "research_roles.jsonl": 5,
+    "research_sessions.jsonl": 0,
+    "research_views.jsonl": 3
+  },
+  "generated_at": "2026-12-11T12:17:05Z",
+  "out_dir": "data/ontology/002594",
+  "research_root": "data/research/002594",
+  "warnings": []
+}

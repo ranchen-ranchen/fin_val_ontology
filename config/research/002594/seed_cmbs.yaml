@@ -1,0 +1,425 @@
+# Curated, real-quote CMB seeds for BYD.
+#
+# Every quote is taken from a registered filing, an ingested announcement, or a
+# registered external document.  Twelve seeds are single-source.  Seven seeds
+# are deliberately corroborated across independent roots: vertical integration
+# (annual report + three media), R&D investment (annual report + media), early
+# electronics vertical integration (2011 prospectus + media), blade battery
+# (2020 annual report + media), DM-i (2021 annual report + media), industry
+# price war (2025 annual report + media), and overseas cycle hedge (2025 annual
+# report + media).  L3 should report ``corroborated`` for these and the
+# promotion gate should require at least two roots.
+version: 1
+company: "002594"
+known_at: "2026-12-10T00:00:00Z"
+valid_from: "2011-01-01"
+
+cmbs:
+  - key: fin-price-war
+    role: financial_conservative
+    topic: margin pressure
+    claim_type: risk
+    claim: 持续的价格战与高度竞争环境正在压缩车企的盈利空间。
+    driver_key: driver_auto_gross_margin
+    source_id: filing:fy2025_annual
+    locator:
+      page: 48
+    quote: 市场层面，持续的价格战与高度竞争环境正压缩车企盈利空间
+    confidence: medium
+    confidence_basis: 2025年年度报告管理层讨论
+    counterfactual_conditions:
+      - metric: gross_margin
+        threshold: 20
+        window: 4Q
+    importance_score: 0.78
+
+  - key: fin-inventory
+    role: financial_conservative
+    topic: inventory build
+    claim_type: observation
+    claim: 二零二五年末存货为138,420,580,000.00元，上年末为116,036,237,000.00元。
+    driver_key: driver_dio
+    source_id: filing:fy2025_annual
+    locator:
+      page: 41
+    quote: 存货 138,420,580,000.00 15.66% 116,036,237,000.00 14.81% 0.85% 无
+    confidence: medium
+    confidence_basis: 2025年年度报告资产构成表
+    counterfactual_conditions:
+      - metric: inventory
+        threshold: 116036237000
+        window: next annual report
+    importance_score: 0.70
+
+  - key: fin-capex
+    role: financial_conservative
+    topic: capex expansion
+    claim_type: observation
+    claim: 二零二五年末在建工程为48,293,781,000.00元，上年末为19,954,343,000.00元。
+    driver_key: driver_capex_pct_revenue
+    source_id: filing:fy2025_annual
+    locator:
+      page: 41
+    quote: 在建工程 48,293,781,000.00 5.46% 19,954,343,000.00 2.55% 2.91% 无
+    confidence: medium
+    confidence_basis: 2025年年度报告资产构成表
+    counterfactual_conditions:
+      - metric: construction_in_progress
+        threshold: 19954343000
+        window: next annual report
+    importance_score: 0.72
+
+  - key: strat-vertical-integration
+    role: strategic_expansionist
+    topic: vertical integration
+    claim_type: strategic
+    claim: 比亚迪通过垂直整合形成了电池、电机、电控等核心零部件的自研自产链条，从而压缩供应链成本。
+    driver_key: driver_auto_gross_margin
+    corroboration_required: true
+    evidence:
+      - source_id: filing:fy2025_annual
+        locator:
+          page: 14
+        quote: 公司在零部件供应链体系建设上，始终坚持垂直整合的战略方向，牢牢掌控电池、电机、电控及芯片等新能源车全产业链核心产品部件的自主研发和生产
+      - source_id: doc:people-daily-vertical
+        locator:
+          paragraph: 150
+        quote: >-
+          比亞迪強大競爭力的重要來源，是制造規模效應和垂直整合能力。從電池、電機、電控到汽車電子和部分零部件，比亞迪形成了完整的自研自產鏈條。這種模式能夠壓縮供應鏈成本、提高整車與零部件協同效率，並為不同價位車型快速提供電動化方案。
+      - source_id: doc:jjckb-tech
+        locator:
+          paragraph: 31
+        quote: >-
+          依托多年垂直整合布局，比亚迪已在电池材料、功率半导体、电机电控、整车制造等核心环节实现自主可控，供应链自主配套率达到75%左右，在全球供应链波动、原材料价格震荡的行业周期中，始终稳住产能底盘，保障产业链供应链安全稳定。
+      - source_id: doc:fortunechina-byd
+        locator:
+          paragraph: 57
+        quote: >-
+          而掌握“从矿到车”垂直整合能力的比亚迪则是向内且聚焦的。据荣鼎咨询数据，比亚迪核心零部件将近80%为自产，这一数据是特斯拉的两倍以上。除了成本控制，此举为其带来更高自主权，新技术能够直接应用至自身整车业务。
+    confidence: high
+    confidence_basis: 2025年年度报告 + 人民网、经济参考报、财富中文网独立报道
+    counterfactual_conditions:
+      - metric: gross_margin
+        threshold: 15
+        window: 4Q
+    importance_score: 0.85
+
+  - key: strat-overseas-footprint
+    role: strategic_expansionist
+    topic: overseas expansion
+    claim_type: strategic
+    claim: 二零二五年公司加快出海，新能源汽车运营足迹已遍布全球119个国家和地区。
+    driver_key: driver_volume_growth
+    source_id: filing:fy2025_annual
+    locator:
+      page: 2
+    quote: 二零二五年，比亚迪加快出海，新能源汽车运营足迹已遍布全球119 个国家和地区，出海覆盖范围位居中国车企前列
+    confidence: high
+    confidence_basis: 2025年年度报告董事长致辞
+    counterfactual_conditions:
+      - metric: overseas_volume_growth
+        threshold: 0
+        window: FY2026
+    importance_score: 0.80
+
+  - key: strat-exports
+    role: strategic_expansionist
+    topic: export growth
+    claim_type: observation
+    claim: 二零二五年公司汽车全年出口量首次突破百万，同比增长1.4倍。
+    driver_key: driver_volume_growth
+    source_id: filing:fy2025_annual
+    locator:
+      page: 2
+    quote: 比亚迪汽车全年出口量首次突破百万，同比增长1.4 倍，新能源汽车出口量位居全国首位
+    confidence: high
+    confidence_basis: 2025年年度报告董事长致辞
+    counterfactual_conditions:
+      - metric: export_volume
+        threshold: 1000000
+        window: FY2026
+    importance_score: 0.75
+
+  - key: strat-rd
+    role: strategic_expansionist
+    topic: r&d investment
+    claim_type: observation
+    claim: 二零二五年公司研发投入约634亿元，同比上升17%。
+    corroboration_required: true
+    evidence:
+      - source_id: filing:fy2025_annual
+        locator:
+          page: 16
+        quote: 二零二五年研发投入约人民币634 亿元，同比上升17%，累计研发投入超人民币2,400 亿元。
+      - source_id: doc:jjckb-tech
+        locator:
+          paragraph: 14
+        quote: >-
+          长期以来，比亚迪秉持“技术为王、创新为本”的发展理念，持续加码硬核研发，累计研发投入超2400亿元，2025年研发投入达到634亿元，研发强度约8.7%。公司将绝大部分研发资源集中布局车规芯片、智能感知、车载大模型、整车智能架构等关键领域，全力打通智能化全产业链条。
+    confidence: high
+    confidence_basis: 2025年年度报告研发投入披露 + 经济参考报独立报道
+    counterfactual_conditions:
+      - metric: r&d_expense
+        threshold: 634
+        window: FY2026
+    importance_score: 0.65
+
+  # --- macro & industry cycle -----------------------------------------
+  - key: macro-cycle-sensitivity
+    role: macro_cycle_analyst
+    topic: macro cycle sensitivity
+    claim_type: risk
+    claim: 全球宏观经济走势与市场周期性波动会影响公司经营业绩。
+    source_id: doc:prospectus-2011-a
+    locator:
+      page: 347
+    quote: >-
+      随着我国与世界经济体系越来越紧密的结合，全球宏观经济的走势对本集团的经营活动影响日益加深。同时，由于市场经济的周期性波动规律，国内外市场需求也不断变化，可能会使本集团财务状况及经营业绩产生波动。
+    confidence: high
+    confidence_basis: 2011年A股招股说明书“管理层讨论与分析”
+    counterfactual_conditions:
+      - observable: macro_demand_indicator
+        condition: global growth and domestic demand stabilize for four quarters without earnings volatility
+        window: 4Q
+    valid_from: "2011-01-01"
+    importance_score: 0.65
+
+  - key: industry-price-war-2025
+    role: macro_cycle_analyst
+    topic: industry price war
+    claim_type: risk
+    claim: 国内汽车行业价格竞争加剧，价格战侵蚀利润。
+    corroboration_required: true
+    evidence:
+      - source_id: filing:fy2025_annual
+        locator:
+          page: 15
+        quote: >-
+          市场博弈异常激烈，价格竞争加剧，营销过度现象频发，产业盈利空间受到挤压
+      - source_id: doc:fortunechina-byd
+        locator:
+          paragraph: 62
+        quote: >-
+          比亚迪则连续三日阴跌，A股和H股均跌破100关口，反映出国内价格战对利润的侵蚀和一季度销量疲软带来的持续压力。
+    confidence: medium
+    confidence_basis: 2025年年度报告行业章节 + 财富中文网独立报道
+    counterfactual_conditions:
+      - metric: gross_margin
+        threshold: 15
+        window: 4Q
+    valid_from: "2025-01-01"
+    importance_score: 0.72
+
+  - key: overseas-cycle-hedge
+    role: macro_cycle_analyst
+    topic: overseas cycle hedge
+    claim_type: strategic
+    claim: 海外市场成为拉动汽车行业增长、对冲国内存量竞争的新引擎。
+    corroboration_required: true
+    evidence:
+      - source_id: filing:fy2025_annual
+        locator:
+          page: 15
+        quote: >-
+          与此同时，海外市场成为拉动汽车行业增长的重要新引擎。据中国汽车工业协会数据，二零二五年中国汽车出口量连续三年全球第一，实现销量709.8 万辆，同比增长21.1%。
+      - source_id: doc:jjckb-tech
+        locator:
+          paragraph: 25
+        quote: >-
+          2025年企业海外销量突破104万辆，海外营收占比提升至22%，成为稳定企业增长、对冲国内存量竞争的核心引擎。
+    confidence: high
+    confidence_basis: 2025年年度报告行业章节 + 经济参考报独立报道
+    counterfactual_conditions:
+      - metric: overseas_volume_growth
+        threshold: 0
+        window: FY2026
+    valid_from: "2025-01-01"
+    importance_score: 0.75
+
+  - key: macro-policy-support
+    role: macro_cycle_analyst
+    topic: macro policy support
+    claim_type: strategic
+    claim: 宏观政策通过扩大汽车大宗消费、以旧换新等对行业需求形成阶段性支撑。
+    source_id: filing:fy2025_annual
+    locator:
+      page: 16
+    quote: >-
+      会议明确稳中求进、提质增效总基调，将坚持内需主导、建设强大国内市场置于重点任务首位，围绕扩大汽车大宗消费、推动产业高质量发展、规范市场竞争秩序、强化科技创新与绿色转型作出系统部署，为汽车行业营造稳定可预期的政策环境，继续指引行业由规模扩张转向质量提升。
+    confidence: medium
+    confidence_basis: 2025年年度报告行业政策回顾
+    counterfactual_conditions:
+      - observable: auto_retail_sales
+        condition: policy incentives expire without demand recovery
+        window: 4Q
+    valid_from: "2025-01-01"
+    importance_score: 0.62
+
+  # --- early history from the 2011 A-share prospectus -----------------
+  - key: hist-electronics-vertical-integration
+    role: strategic_expansionist
+    topic: early electronics vertical integration
+    claim_type: observation
+    claim: 比亚迪早期在手机部件及组装业务中具备垂直整合能力。
+    corroboration_required: true
+    evidence:
+      - source_id: doc:prospectus-2011-a
+        locator:
+          page: 25
+        quote: >-
+          在手机部件及组装业务方面，本集团具备手机外壳、键盘、摄像头、柔性线路板、液晶显示模组等零部件及模组的研发、设计、生产，以及整机设计及组装的垂直整合能力。
+      - source_id: doc:jingjiribao-wang
+        locator:
+          paragraph: 17
+        quote: >-
+          经过两年的经验积累、产品结构整合，比亚迪的精密结构件业务不断扩展，整合了上下游业务领域。王传福说：“这种不断深入的垂直整合，既形成了比亚迪电子产业的核心竞争力，又促进了比亚迪的高速发展。”
+    confidence: high
+    confidence_basis: 2011年A股招股说明书 + 经济日报王传福人物报道
+    counterfactual_conditions:
+      - observable: electronics_segment_disclosure
+        condition: mobile components business divested or no longer vertically integrated
+        window: next annual report
+    valid_from: "2011-01-01"
+    importance_score: 0.70
+
+  - key: hist-auto-entry-2003
+    role: strategic_expansionist
+    topic: early automobile entry
+    claim_type: observation
+    claim: 比亚迪于2003年通过收购原西安秦川汽车有限责任公司进入汽车业务。
+    source_id: doc:prospectus-2011-a
+    locator:
+      page: 23
+    quote: >-
+      本集团于2003年通过收购原西安秦川汽车有限责任公司开始从事汽车业务，是目前国内销量排名前十名的轿车生产企业中增长速度最快的生产厂商
+    confidence: high
+    confidence_basis: 2011年A股招股说明书“汽车业务”章节
+    counterfactual_conditions:
+      - observable: automobile_segment_disclosure
+        condition: company exits automobile manufacturing
+        window: next annual report
+    valid_from: "2003-01-01"
+    importance_score: 0.72
+
+  - key: hist-f3dm-2008
+    role: strategic_expansionist
+    topic: early hybrid launch
+    claim_type: observation
+    claim: 比亚迪于2008年12月15日上市全球首款不依赖专业充电站的双模汽车F3DM。
+    source_id: doc:prospectus-2011-a
+    locator:
+      page: 24
+    quote: >-
+      全球首款不依赖专业充电站的双模汽车—F3DM已于2008年12月15日上市，并于2010年3月正式开始对个人消费者销售
+    confidence: high
+    confidence_basis: 2011年A股招股说明书“汽车业务”章节
+    counterfactual_conditions:
+      - observable: F3DM_production_status
+        condition: model discontinued without successor
+        window: FY2012
+    valid_from: "2008-12-15"
+    importance_score: 0.68
+
+  - key: hist-blade-battery-2020
+    role: strategic_expansionist
+    topic: blade battery launch
+    claim_type: observation
+    claim: 比亚迪于2020年3月发布刀片电池，具备超级安全、长续航等特性，电池包空间利用率较传统电池包提升50%。
+    corroboration_required: true
+    evidence:
+      - source_id: doc:fy2020-annual
+        locator:
+          page: 13
+        quote: >-
+          「刀片电池」于年内三月发布，具备超级安全、超级寿命、超级续航、超级强度、超级功率和超级低温性能六大技术创新，其安全性更是重新定义了新能源汽车安全标准
+      - source_id: doc:people-daily-blade-2020
+        locator:
+          paragraph: 6
+        quote: >-
+          3月29日，比亚迪在线发布新一代动力电池产品“刀片电池”。该公司宣称，通过独特的结构设计，“刀片电池”的空间利用率比传统电池包提升50%，兼具超强安全性以及长寿命、长续航的优势。
+    confidence: high
+    confidence_basis: 2020年年度报告 + 人民网/科技日报报道
+    counterfactual_conditions:
+      - observable: blade_battery_deployment
+        condition: blade battery withdrawn or fails safety certification
+        window: next annual report
+    valid_from: "2020-03-29"
+    importance_score: 0.72
+
+  - key: hist-dmi-2021
+    role: strategic_expansionist
+    topic: DM-i launch
+    claim_type: observation
+    claim: 比亚迪于2021年1月发布DM-i超级混动，并推出秦PLUS、宋PLUS、唐三款车型。
+    corroboration_required: true
+    evidence:
+      - source_id: doc:fy2021-annual
+        locator:
+          page: 12
+        quote: >-
+          一月，「DM-i超级混动」车型「秦PLUS DM-i」、「宋PLUS DM-i」和「唐DM-i」三剑齐发，一经发布即迎来订单火爆，供不应求的良好局面
+      - source_id: doc:cnr-dmi-2021
+        locator:
+          paragraph: 20
+        quote: >-
+          1月11日，比亚迪DM-i超级混动正式发布。DM-i超级混动搭载超级电混系统，是以电为主的混动技术，具备快、省、静、顺、绿等多重优势；亏电油耗低至3.8L/百公里，可油可电综合续航里程突破1200公里，百公里加速时间比同级别燃油车快2-3秒；在提供无限接近纯电动车驾驶体验的同时，更无续航焦虑和充电焦虑；且不受限购限行制约。
+    confidence: high
+    confidence_basis: 2021年年度报告 + 央广网报道
+    counterfactual_conditions:
+      - observable: DM-i_model_sales
+        condition: DM-i lineup discontinued without successor
+        window: FY2022
+    valid_from: "2021-01-11"
+    importance_score: 0.72
+
+  - key: gov-dividend-2025
+    role: governance_skeptic
+    topic: shareholder returns
+    claim_type: observation
+    claim: 公司2025年度利润分配预案为每10股派发现金红利3.58元（含税），不送红股、不转增。
+    driver_key: driver_dividend_payout
+    source_id: filing:fy2025_annual
+    locator:
+      page: 5
+    quote: 公司经本次董事会审议通过的利润分配预案为：以9,117,197,565 为基数，向全体股东每10 股派发现金红利3.58 元（含税），送红股0 股（含税），不以公积金转增股本。
+    confidence: high
+    confidence_basis: 2025年年度报告利润分配预案
+    counterfactual_conditions:
+      - metric: dividend_per_10_shares
+        threshold: 3.58
+        window: FY2026
+    importance_score: 0.68
+
+  - key: gov-placement
+    role: governance_skeptic
+    topic: share dilution
+    claim_type: risk
+    claim: 公司根据配售协议发行129,800,000股新H股。
+    source_id: doc:place-plan-2025
+    locator:
+      page: 2
+    quote: 配售股份 指 本公司将根据配售协议的条款并遵守其中的条件，发行 129,800,000股新H股
+    confidence: high
+    confidence_basis: 2025年H股配售公告
+    counterfactual_conditions:
+      - metric: shares_total
+        threshold: 3039065855
+        window: post-placement
+    importance_score: 0.72
+
+  - key: gov-split
+    role: governance_skeptic
+    topic: share split
+    claim_type: observation
+    claim: 公司2024年度权益分派每10股送红股8股，并以资本公积金每10股转增12股。
+    source_id: doc:split-2025
+    locator:
+      page: 1
+    quote: 每10股送红股8股，以资本公积金每10股转增12股
+    confidence: high
+    confidence_basis: 2025年权益分派实施公告
+    counterfactual_conditions:
+      - metric: shares_total
+        threshold: 9117197565
+        window: post-split
+    importance_score: 0.65

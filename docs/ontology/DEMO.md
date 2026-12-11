@@ -12,7 +12,7 @@ cd ~/work/fin_val_ontology
 python -m pytest -q
 ```
 
-预期：`213 passed`。如果跳过 PGlite 测试，先安装一次：
+预期：`243 passed`。如果跳过 PGlite 测试，先安装一次：
 
 ```bash
 cd tools/ontology_pglite
@@ -292,8 +292,12 @@ python -m finval ontology-dashboard --company 002594
 # 本地 API
 python -m finval ontology-serve --port 8001
 
-# PGlite 32 项检查
+# PGlite 32 项检查（含 replay 检查块）
 node tools/ontology_pglite/load_and_check.mjs
+
+# Replay 本体扩展
+python -m finval mvp-archive --run-dir output/002594/mvp/<run_id>
+python -m finval mvp-timeline --company 002594 --as-of 2026-09-04
 
 # 全量测试
 python -m pytest -q

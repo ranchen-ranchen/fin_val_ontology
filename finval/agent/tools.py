@@ -275,6 +275,102 @@ def get_valuation(
     return {"found": row is not None, "valuation": row}
 
 
+# ---------------------------------------------------------------------------
+# Research memory tools (read-only)
+# ---------------------------------------------------------------------------
+
+
+def list_cmbs(
+    code: str = "002594",
+    status: str | None = None,
+    role: str | None = None,
+    topic: str | None = None,
+    as_of: str | None = None,
+    limit: int = 50,
+) -> list[dict[str, Any]]:
+    """List cognitive memory blocks with optional status/role/topic filters."""
+    return _store(code).cmbs(
+        status=status, role=role, topic=topic, as_of=as_of, limit=limit
+    )
+
+
+def get_cmb(code: str = "002594", cmb_id: str = "") -> dict[str, Any]:
+    """Return one cognitive memory block, or an explicit not-found payload."""
+    row = _store(code).cmb(cmb_id)
+    return {"found": row is not None, "cmb": row}
+
+
+def list_conflicts(
+    code: str = "002594",
+    status: str | None = None,
+    topic: str | None = None,
+    as_of: str | None = None,
+    limit: int = 50,
+) -> list[dict[str, Any]]:
+    """List explicit research conflicts."""
+    return _store(code).conflicts(
+        status=status, topic=topic, as_of=as_of, limit=limit
+    )
+
+
+def get_conflict(code: str = "002594", conflict_id: str = "") -> dict[str, Any]:
+    row = _store(code).conflict(conflict_id)
+    return {"found": row is not None, "conflict": row}
+
+
+def research_views(
+    code: str = "002594",
+    view_type: str | None = None,
+    view_key: str | None = None,
+    as_of: str | None = None,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Latest governance view per (view_type, view_key) at or before as_of."""
+    return _store(code).research_views(
+        view_type=view_type, view_key=view_key, as_of=as_of, limit=limit
+    )
+
+
+def research_lineage(
+    code: str = "002594",
+    cmb_id: str = "",
+    max_depth: int = 10,
+) -> dict[str, Any]:
+    """CMB -> evidence/document/upstream CMB dependency graph."""
+    return {
+        "cmb_id": cmb_id,
+        "lineage": _store(code).cmb_lineage(cmb_id, max_depth=max_depth),
+    }
+
+
+def federated_query(
+    code: str = "002594",
+    requester_role: str = "",
+    target_roles: Any = None,
+    statuses: Any = None,
+    topic: str | None = None,
+    driver: str | None = None,
+    as_of: str | None = None,
+    max_results: int = 20,
+) -> list[dict[str, Any]]:
+    """Read-only federated CMB query with producer/trust metadata."""
+    roles = target_roles if isinstance(target_roles, list) else None
+    status_tuple = (
+        tuple(statuses)
+        if isinstance(statuses, list) and statuses
+        else ("shared", "approved")
+    )
+    return _store(code).federated_cmbs(
+        requester_role=requester_role,
+        target_roles=roles,
+        statuses=status_tuple,
+        topic=topic,
+        driver=driver,
+        as_of=as_of,
+        max_results=max_results,
+    )
+
+
 def get_checks(code: str = "002594") -> dict[str, Any] | None:
     """Return the PGlite check summary, if present."""
     return _checks(code)
@@ -472,6 +568,101 @@ TOOLS: dict[str, dict[str, Any]] = {
         "parameters": {
             "type": "object",
             "properties": {"code": {"type": "string"}},
+        },
+    },
+    "list_cmbs": {
+        "func": list_cmbs,
+        "description": "List cognitive memory blocks by status/role/topic/as-of.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "status": {"type": "string"},
+                "role": {"type": "string"},
+                "topic": {"type": "string"},
+                "as_of": {"type": "string"},
+                "limit": {"type": "integer", "default": 50},
+            },
+        },
+    },
+    "get_cmb": {
+        "func": get_cmb,
+        "description": "One cognitive memory block, or found=false.",
+        "parameters": {
+            "type": "object",
+            "properties": {"code": {"type": "string"}, "cmb_id": {"type": "string"}},
+            "required": ["cmb_id"],
+        },
+    },
+    "list_conflicts": {
+        "func": list_conflicts,
+        "description": "List explicit research conflicts by status/topic/as-of.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "status": {"type": "string"},
+                "topic": {"type": "string"},
+                "as_of": {"type": "string"},
+                "limit": {"type": "integer", "default": 50},
+            },
+        },
+    },
+    "get_conflict": {
+        "func": get_conflict,
+        "description": "One conflict node, or found=false.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "conflict_id": {"type": "string"},
+            },
+            "required": ["conflict_id"],
+        },
+    },
+    "research_views": {
+        "func": research_views,
+        "description": "Latest governance views (driver_conditional/event_response/conflict_index/coverage/assumption_prior).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "view_type": {"type": "string"},
+                "view_key": {"type": "string"},
+                "as_of": {"type": "string"},
+                "limit": {"type": "integer", "default": 20},
+            },
+        },
+    },
+    "research_lineage": {
+        "func": research_lineage,
+        "description": "CMB -> evidence/document/upstream CMB lineage.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "cmb_id": {"type": "string"},
+                "max_depth": {"type": "integer", "default": 10},
+            },
+            "required": ["cmb_id"],
+        },
+    },
+    "federated_query": {
+        "func": federated_query,
+        "description": "Read-only federated CMB query with producer role, trust tier and evidence depth. Defaults to shared/approved.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string"},
+                "requester_role": {"type": "string"},
+                "target_roles": {"type": "array", "items": {"type": "string"}},
+                "statuses": {"type": "array", "items": {"type": "string"}},
+                "topic": {"type": "string"},
+                "driver": {"type": "string"},
+                "as_of": {"type": "string"},
+                "max_results": {"type": "integer", "default": 20},
+            },
+            "required": ["requester_role"],
         },
     },
     "acceptance": {

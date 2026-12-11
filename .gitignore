@@ -9,5 +9,7 @@ dist/
 !.env.example
 data/raw/
 data/extracted/
+data/research/*/runs/
+data/research/*/documents/
 output/
 *.part

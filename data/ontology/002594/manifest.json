@@ -135,7 +135,7 @@
       "rows": 3
     }
   },
-  "generated_at": "2026-12-02T03:32:29Z",
+  "generated_at": "2026-12-09T14:33:43Z",
   "metric_registry_version": 2,
   "notes": [
     "Assumption objects are materialized from scenario drivers; Scenario.drivers is kept as the source copy.",
@@ -145,14 +145,14 @@
     "Valuation.implied_roe and expected_return are decimals (0.2126 means 21.26%).",
     "No PostgreSQL execution is performed by this command; load the JSONL after schema review."
   ],
-  "ontology_bundle_version": "0.2.0",
+  "ontology_bundle_version": "0.3.0",
   "parity": {
     "checks": 30,
     "failed_checks": [],
     "passed": true
   },
   "scenario_driver_registry_version": 1,
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "source": "finval ontology-migrate",
   "sources": {
     "config/chart_of_accounts.yaml": "ac2ed9f55c49d35181e11792f88950b3605c2d525e3fa327baa2b6a1a7ebc1d0",
@@ -163,15 +163,15 @@
     "config/scenarios/base.yaml": "94f6326721335b51fa6fd44ecbb96361aa81f25bc24de4ac69d39b391be3d46e",
     "config/scenarios/bear.yaml": "82cc1f6594a9e4d8cc9ec7a6bdcb46463de0969e8ec4057d346fce3502ed7104",
     "config/scenarios/bull.yaml": "0bc5126b20d91eb8e9f9e75003aa8e7adf8571db482135112b3b88e16903b28b",
-    "data/catalog/002594_filings.json": "9039debdc736e116923b6f980ae562ff5e16992d8a565c94957f671f67e1b4bb",
+    "data/catalog/002594_filings.json": "9ca100cf76ff32849bc76ad737276e837ca6a2a54b49edcc3efe246edf7af353",
     "data/extracted/002594/facts.csv": "05ff4d7435202ef0e8da08751c70b20d35ba7a2b670e6571862dd74137f0d85e",
-    "data/extracted/002594/monthly_sales.csv": "504ff59b5bb508e73b1b125056cdca8c49e92ad6429b6871b0dd408919ac8b76",
+    "data/extracted/002594/monthly_sales.csv": "628a332d16fbdabebdb45ecb57220734d97f4c1c1f28f7e8b481350553572027",
     "data/extracted/002594/notes.json": "138eb76096c192b1b1fcfa00044e0e17eef228ab27720aeccae78b3b2ceb35c6",
     "data/extracted/002594/statements_wide.json": "ddb4eeef1f5bbe7301f89e6a3602a16d9de957b33bfa86664b939c2e3819e1a3",
     "data/market/002594_prices_unadjusted.csv": "4fcd70e85d9f041e210e5ae1d517ce0bbfaefdd609894074325900f41ae22352",
     "data/market/002594_quote.json": "d089e068f15fdfd08922edbbf126bde64cea0cd6841ccb6a5b7e2545eefd44c1",
     "data/market/1211_hk_prices_unadjusted.csv": "d54437ec7eef21c82d4ac53cfa6b5905a224ac88959bf98101a780445e40f747",
     "data/market/HKDCNY_frankfurter.csv": "e0633969a195b9268f53f95f82ed4afc0762357f118da8f736c5891cbfc3183e",
-    "docs/ontology/schema.sql": "1384ad8c650128afc12fc9dd3353e23a4814c29b7220d4c2d0b5cc8f84c03194"
+    "docs/ontology/schema.sql": "ad5e57fe28dd9e04d2c9d4e6bc3da929a5f8f747c76a8352a792d12f5f5e9953"
   }
 }

@@ -2118,6 +2118,15 @@ def build_bundle(
         "scenario": [],
         "valuation": [],
         "assumption": [],
+        # Research memory layer.  P1 exposes the projections; P2 populates them
+        # from sovereign research stores and governance jobs.
+        "document": [],
+        "research_role": [],
+        "research_session": [],
+        "cognitive_block": [],
+        "research_view": [],
+        "conflict": [],
+        "consumption_record": [],
     }
 
     company_obj, company_row = _build_company(catalog, generated_at)

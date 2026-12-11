@@ -65,6 +65,29 @@ def _fetch(secid: str, start: str, end: str, fqt: str, retries: int = 5) -> pd.D
     raise RuntimeError(f"price download failed after {retries} attempts: {secid}") from last
 
 
+def fetch_index_prices(
+    name: str = "000300",
+    secid: str = "1.000300",
+    *,
+    start: str = "2021-12-01",
+    end: str | None = None,
+    out_dir: Path | None = None,
+) -> dict[str, str]:
+    """Download a benchmark index daily history to ``data/market/<name>_prices.csv``."""
+    end = end or date.today().isoformat()
+    out = out_dir or (ROOT / "data" / "market")
+    out.mkdir(parents=True, exist_ok=True)
+    frame = _fetch(secid, start, end, "0")
+    path = out / f"{name}_prices.csv"
+    frame[["date", "close", "pct_chg"]].to_csv(path, index=False)
+    return {
+        "path": str(path),
+        "rows": str(len(frame)),
+        "start": str(frame["date"].iloc[0]),
+        "end": str(frame["date"].iloc[-1]),
+    }
+
+
 def fetch_prices(
     code: str = "002594",
     *,

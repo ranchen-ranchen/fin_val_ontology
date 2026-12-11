@@ -1,0 +1,109 @@
+{
+  "archive_dir": "/home/omen/work/fin_val_ontology/data/ontology/002594/replay/20261209T223313",
+  "as_of_max": "2026-11-03",
+  "as_of_min": "2025-03-04",
+  "company": "002594",
+  "core_schema_version": "0.3.0",
+  "counts": {
+    "actions": 22,
+    "links": 368,
+    "links_by_type": {
+      "AFFECTS": 21,
+      "ASSESSES": 21,
+      "CONSENSUS_FOR": 21,
+      "CONSENSUS_OF": 21,
+      "DERIVED_FROM": 219,
+      "EVIDENCED_BY": 21,
+      "EXECUTES": 1,
+      "FRAMEWORK_OF": 21,
+      "TRADES_SECURITY": 1,
+      "USES_CONSENSUS": 21
+    },
+    "narratives": 0,
+    "narratives_skipped_draft": 21,
+    "objects": 85,
+    "objects_by_type": {
+      "ConsensusSnapshot": 21,
+      "Event": 21,
+      "EventAssessment": 21,
+      "FrameworkSnapshot": 21,
+      "TradeRecord": 1
+    },
+    "reasoning": 21
+  },
+  "event_type": "monthly",
+  "files": {
+    "action_log.jsonl": 22,
+    "assessments.jsonl": 21,
+    "consensuses.jsonl": 21,
+    "events.jsonl": 21,
+    "external_objects.jsonl": 75,
+    "frameworks.jsonl": 21,
+    "links.jsonl": 368,
+    "narratives.jsonl": 0,
+    "objects.jsonl": 85,
+    "reasoning.jsonl": 21,
+    "trades.jsonl": 1
+  },
+  "generated_at": "2026-12-09T14:33:34+00:00",
+  "lineage": {
+    "derived_fact_links": 219,
+    "events_with_filing": 21,
+    "evidenced_by_links": 21,
+    "external_objects": 75,
+    "frameworks_complete": 21,
+    "frameworks_with_source_filing": 21
+  },
+  "notes": [
+    "Replay extension; the core ontology schema seeds the four replay types.",
+    "Company, security, filing and fact objects stay in the core bundle; the archive references them and records them in external_objects.jsonl.",
+    "Framework/consensus snapshots derive from exact core fact IDs; events point at their evidence filing.",
+    "Assessment known_at is the event day; TradeRecord known_at is the exit day.",
+    "Reasoning records are stored as a separate JSONL and referenced by reasoning_id.",
+    "Only human-approved narratives are archived; draft narratives stay in the replay run directory.",
+    "Re-archiving the same event produces a new version with supersedes_version and a unique archive directory."
+  ],
+  "parity": {
+    "checks": [
+      {
+        "actual": [],
+        "name": "object_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "object_id_prefixes",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "link_endpoints",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "external_object_types_known",
+        "passed": true
+      },
+      {
+        "actual": [],
+        "name": "external_objects_not_duplicated",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "replay_schema_version": "0.2.0",
+  "run_id": "20261209T223313",
+  "source_run": "output/002594/mvp/20261209T223313_comparison/20261209T223313",
+  "versions": {
+    "max": 3,
+    "min": 3,
+    "superseded_objects": 85
+  }
+}

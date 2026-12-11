@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from finval.ontology.mapping import COMPANY_CODE, MigrationBundle, build_bundle
 from finval.paths import DATA_DIR
 
-SCHEMA_VERSION = "0.3.0"
+SCHEMA_VERSION = "0.5.0"
 
 
 def _jsonl(path: Path, rows: Iterable[dict[str, Any]], sort_key) -> int:
@@ -59,6 +59,13 @@ def write_bundle(bundle: MigrationBundle, out_dir: str | Path) -> dict[str, Any]
         ("scenario", "scenarios.jsonl"),
         ("valuation", "valuations.jsonl"),
         ("assumption", "assumptions.jsonl"),
+        ("document", "documents.jsonl"),
+        ("research_role", "research_roles.jsonl"),
+        ("research_session", "research_sessions.jsonl"),
+        ("cognitive_block", "cognitive_blocks.jsonl"),
+        ("research_view", "research_views.jsonl"),
+        ("conflict", "conflicts.jsonl"),
+        ("consumption_record", "consumption_records.jsonl"),
     ):
         path = out / name
         files[name] = {
@@ -70,7 +77,7 @@ def write_bundle(bundle: MigrationBundle, out_dir: str | Path) -> dict[str, Any]
     manifest = {
         "company": bundle.company_code,
         "schema_version": SCHEMA_VERSION,
-        "ontology_bundle_version": "0.3.0",
+        "ontology_bundle_version": "0.5.0",
         "metric_registry_version": bundle.metric_registry_version,
         "scenario_driver_registry_version": bundle.driver_registry_version,
         "generated_at": bundle.generated_at,
@@ -89,6 +96,7 @@ def write_bundle(bundle: MigrationBundle, out_dir: str | Path) -> dict[str, Any]
             "TTM and parent-equity metrics link to the specific Fact rows via DERIVED_FROM.",
             "Metric values use percent units as percentage points (e.g. 21.26 means 21.26%).",
             "Valuation.implied_roe and expected_return are decimals (0.2126 means 21.26%).",
+            "Research-layer projections (documents, roles, sessions, cognitive blocks, views, conflicts, consumption records) are present but empty until P2.",
             "No PostgreSQL execution is performed by this command; load the JSONL after schema review.",
         ],
     }
@@ -176,6 +184,7 @@ def _migration_markdown(bundle: MigrationBundle, files: dict[str, dict[str, Any]
         "  因为现有 `metric:{key}:{as_of}:v1` ID 不包含 scenario 维度。",
         "- TTM 指标到 Fact 的逐项血缘暂未展开；当前使用 Metric → Metric 的依赖图。",
         "- 政策/利率事件的 `effective_date` 暂等于事件 `date`；事件配置尚未维护单独生效日。",
+        "- 研究层 typed tables 已建（schema 0.4.0），P1 迁移输出为空；P2 由主权研究存储与治理任务填充。",
         "- 验收问题 5 需要加载 `actions/action_log.jsonl`；示例动作由 `ontology-action --demo` 生成。",
         "",
         "## 加载顺序建议",
@@ -186,7 +195,8 @@ def _migration_markdown(bundle: MigrationBundle, files: dict[str, dict[str, Any]
         "4. `metric_definitions.jsonl` → `metric_values.jsonl`；",
         "5. `events.jsonl`、`scenarios.jsonl`、`valuations.jsonl`；",
         "6. `links.jsonl`；",
-        "7. `assumptions.jsonl`（378 条情景驱动假设）。",
+        "7. 研究层 JSONL（P1 为空）：`documents.jsonl` → `research_roles.jsonl` → `research_sessions.jsonl` → `cognitive_blocks.jsonl` → `research_views.jsonl` → `conflicts.jsonl` → `consumption_records.jsonl`；",
+        "8. `assumptions.jsonl`（378 条情景驱动假设）。",
         "",
         "加载提示：`objects.jsonl` 每行同时含身份字段和版本字段，需拆分到 `ontology_object`",
         "与 `ontology_object_version`；`depends_on_metrics`/`inputs` 为 JSON 数组，需转换为",

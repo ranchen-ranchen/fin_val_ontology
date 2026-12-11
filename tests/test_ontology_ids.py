@@ -3,15 +3,26 @@ from __future__ import annotations
 import re
 
 from finval.ontology.ids import (
+    assessment_id,
     assumption_id,
+    cmb_id,
     company_id,
+    conflict_id,
+    consensus_id,
+    consumption_id,
+    document_id,
     event_id,
     fact_id,
     filing_id,
+    framework_id,
     metric_id,
+    research_session_id,
+    research_view_id,
+    role_id,
     scenario_id,
     security_id,
     segment_id,
+    trade_id,
     valuation_id,
 )
 from finval.ontology.models import OBJECT_TYPES
@@ -91,6 +102,52 @@ def test_scenario_assumption_and_valuation_ids():
     )
 
 
+def test_research_ids_are_stable_and_versioned():
+    assert document_id("doc:fy2025_annual") == "doc:fy2025_annual"
+    assert role_id("Financial Conservative") == "role:financial-conservative:v1"
+    assert (
+        cmb_id(
+            "company:BYD",
+            "role:financial_conservative",
+            "vertical integration",
+            "2026-12-10",
+        )
+        == "cmb:BYD:financial-conservative:vertical-integration:2026-12-10:v1"
+    )
+    assert (
+        research_session_id(
+            "BYD",
+            "financial_conservative",
+            "vertical integration",
+            "2026-12-10",
+            2,
+        )
+        == "research:BYD:financial-conservative:vertical-integration:2026-12-10:v2"
+    )
+    assert (
+        conflict_id("BYD", "vertical integration", "2026-12-10")
+        == "conflict:BYD:vertical-integration:2026-12-10:v1"
+    )
+    assert (
+        research_view_id(
+            "BYD",
+            "driver_conditional",
+            "driver_auto_gross_margin",
+            "2026-12-10",
+        )
+        == "view:BYD:driver-conditional:driver-auto-gross-margin:2026-12-10:v1"
+    )
+    consumption = consumption_id(
+        "assumption:base:v1:segment:BYD:auto:auto_gross_margin:FY2027",
+        "cmb:BYD:financial-conservative:vertical-integration:2026-12-10:v1",
+    )
+    assert consumption.startswith("consume:") and consumption.endswith(":v1")
+    assert consumption_id(
+        "assumption:base:v1:segment:BYD:auto:auto_gross_margin:FY2027",
+        "cmb:BYD:financial-conservative:vertical-integration:2026-12-10:v1",
+    ) == consumption
+
+
 def test_every_object_type_has_a_prefix_in_the_id_helpers():
     prefixes = {meta["id_prefix"] for meta in OBJECT_TYPES.values()}
     assert prefixes == {
@@ -104,6 +161,17 @@ def test_every_object_type_has_a_prefix_in_the_id_helpers():
         "scenario",
         "assumption",
         "valuation",
+        "framework",
+        "consensus",
+        "assessment",
+        "trade",
+        "doc",
+        "cmb",
+        "role",
+        "research",
+        "conflict",
+        "consume",
+        "view",
     }
     samples = {
         "company": company_id(),
@@ -116,6 +184,21 @@ def test_every_object_type_has_a_prefix_in_the_id_helpers():
         "scenario": scenario_id("base"),
         "assumption": assumption_id("scenario:base:v1", "segment:BYD:auto", "asp", "FY2027"),
         "valuation": valuation_id("security:002594.SZ", "scenario:base:v1", "2026-09-30"),
+        "framework": framework_id("002594", "2025-03-04", "monthly"),
+        "consensus": consensus_id("002594", "2025-03-04", "monthly"),
+        "assessment": assessment_id("002594", "2025-03-04", "monthly", "2025-02"),
+        "trade": trade_id("002594", "2025-03-04", "monthly", "2025-02"),
+        "doc": document_id("fy2025_annual"),
+        "cmb": cmb_id("BYD", "financial_conservative", "vertical integration", "2026-12-10"),
+        "role": role_id("financial_conservative"),
+        "research": research_session_id(
+            "BYD", "financial_conservative", "vertical integration", "2026-12-10"
+        ),
+        "conflict": conflict_id("BYD", "vertical integration", "2026-12-10"),
+        "consume": consumption_id("assumption:a", "cmb:b"),
+        "view": research_view_id(
+            "BYD", "coverage", "driver_auto_gross_margin", "2026-12-10"
+        ),
     }
     for prefix, sample in samples.items():
         assert sample.startswith(prefix + ":")

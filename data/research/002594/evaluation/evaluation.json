@@ -1,0 +1,96 @@
+{
+  "generated_at": "2026-12-11T12:16:09Z",
+  "company": "002594",
+  "root": "data/research/002594",
+  "cmbs": {
+    "total": 19,
+    "effective": 19,
+    "by_status": {
+      "shared": 19
+    },
+    "by_role": {
+      "role:financial-conservative:v1": 3,
+      "role:governance-skeptic:v1": 3,
+      "role:macro-cycle-analyst:v1": 4,
+      "role:strategic-expansionist:v1": 9
+    },
+    "by_driver": {
+      "driver_auto_gross_margin": 2,
+      "driver_capex_pct_revenue": 1,
+      "driver_dio": 1,
+      "driver_dividend_payout": 1,
+      "driver_volume_growth": 2
+    }
+  },
+  "evidence": {
+    "citations": 28,
+    "primary": 19,
+    "primary_rate": 0.6785714285714286,
+    "verification_levels": {
+      "L1": 28
+    },
+    "internal_citation_closure": 0.0
+  },
+  "lineage": {
+    "derived_cmbs": 0,
+    "derived_ratio": 0.0
+  },
+  "verifications": {
+    "total": 28,
+    "verified_cmbs": 19,
+    "l1_pass": 28,
+    "l1_fail": 0,
+    "l2_verdicts": {
+      "partially_supports": 11,
+      "supports": 17
+    },
+    "l2_contradictions": 0,
+    "independent_roots_distribution": {
+      "1": 12,
+      "2": 6,
+      "4": 1
+    },
+    "corroboration_status": {
+      "corroborated": 7,
+      "single_source": 12
+    }
+  },
+  "promotions": {
+    "total": 38,
+    "promoted": 19,
+    "rejected": 19,
+    "demoted": 0
+  },
+  "conflicts": {
+    "total": 0,
+    "by_status": {},
+    "by_dimension": {},
+    "scenario_splits": 0
+  },
+  "views": {
+    "total": 0,
+    "by_type": {},
+    "low_sample": 0,
+    "invalidated": 0
+  },
+  "consumptions": {
+    "total": 0,
+    "draft": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "field_complete": 0,
+    "field_complete_rate": 0.0,
+    "basis_invalidated": 0
+  },
+  "actions": {
+    "total": 85,
+    "by_type": {
+      "PromoteCMB": 38,
+      "RecordCMB": 19,
+      "VerifyEvidence": 28
+    }
+  },
+  "access": {
+    "federated_queries": 0
+  }
+}

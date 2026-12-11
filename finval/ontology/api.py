@@ -73,6 +73,27 @@ class OntologyStore:
         self.scenario_by_id = {row["object_id"]: row for row in self.typed["scenario"]}
         self.valuation_rows = self.typed["valuation"]
         self.fact_by_id = {row["object_id"]: row for row in self.typed["fact"]}
+        self.cmb_by_id = {
+            row["object_id"]: row for row in self.typed.get("cognitive_block", [])
+        }
+        self.conflict_by_id = {
+            row["object_id"]: row for row in self.typed.get("conflict", [])
+        }
+        self.view_by_id = {
+            row["object_id"]: row for row in self.typed.get("research_view", [])
+        }
+        self.consumption_by_id = {
+            row["object_id"]: row for row in self.typed.get("consumption_record", [])
+        }
+        self.role_by_id = {
+            row["object_id"]: row for row in self.typed.get("research_role", [])
+        }
+        self.document_by_id = {
+            row["object_id"]: row for row in self.typed.get("document", [])
+        }
+        self.session_by_id = {
+            row["object_id"]: row for row in self.typed.get("research_session", [])
+        }
         self.links_by_from = defaultdict(list)
         for link in self.links:
             self.links_by_from[link["from_object_id"]].append(link)
@@ -94,9 +115,11 @@ class OntologyStore:
     def from_dir(cls, path: str | Path | None = None) -> "OntologyStore":
         root = Path(path) if path else DATA_DIR / "ontology" / "002594"
 
-        def read(name: str) -> list[dict[str, Any]]:
+        def read(name: str, *, required: bool = True) -> list[dict[str, Any]]:
             file = root / name
             if not file.exists():
+                if not required:
+                    return []
                 raise FileNotFoundError(f"run `python -m finval ontology-migrate` first: {file}")
             text = file.read_text(encoding="utf-8").strip()
             return [json.loads(line) for line in text.splitlines()] if text else []
@@ -112,6 +135,15 @@ class OntologyStore:
             "scenario": read("scenarios.jsonl"),
             "valuation": read("valuations.jsonl"),
             "assumption": read("assumptions.jsonl"),
+            # Research-layer files may be absent in bundles generated before
+            # schema 0.4.0; treat them as empty rather than failing.
+            "document": read("documents.jsonl", required=False),
+            "research_role": read("research_roles.jsonl", required=False),
+            "research_session": read("research_sessions.jsonl", required=False),
+            "cognitive_block": read("cognitive_blocks.jsonl", required=False),
+            "research_view": read("research_views.jsonl", required=False),
+            "conflict": read("conflicts.jsonl", required=False),
+            "consumption_record": read("consumption_records.jsonl", required=False),
         }
         store = cls(
             objects=read("objects.jsonl"),
@@ -313,6 +345,229 @@ class OntologyStore:
             ):
                 return row
         return None
+
+    # ------------------------------------------------------------------
+    # Research memory queries (read-only)
+    # ------------------------------------------------------------------
+
+    def cmb(self, cmb_id: str) -> dict[str, Any] | None:
+        return self.cmb_by_id.get(cmb_id)
+
+    def cmbs(
+        self,
+        *,
+        status: str | None = None,
+        role: str | None = None,
+        topic: str | None = None,
+        as_of: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        cutoff = _ts(as_of) if as_of else None
+        rows = []
+        for row in self.typed.get("cognitive_block", []):
+            if status and row.get("status") != status:
+                continue
+            if role and row.get("producer_role_id") != role:
+                continue
+            if topic and row.get("topic") != topic:
+                continue
+            if cutoff is not None and _ts(row.get("known_at")) > cutoff:
+                continue
+            rows.append(row)
+        rows.sort(
+            key=lambda row: (row.get("known_at") or "", row.get("object_id") or ""),
+            reverse=True,
+        )
+        return rows[: max(1, min(int(limit), 500))]
+
+    def conflict(self, conflict_id: str) -> dict[str, Any] | None:
+        return self.conflict_by_id.get(conflict_id)
+
+    def conflicts(
+        self,
+        *,
+        status: str | None = None,
+        topic: str | None = None,
+        as_of: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        cutoff = _ts(as_of) if as_of else None
+        rows = []
+        for row in self.typed.get("conflict", []):
+            if status and row.get("status") != status:
+                continue
+            if topic and row.get("topic") != topic:
+                continue
+            if cutoff is not None and _ts(row.get("known_at")) > cutoff:
+                continue
+            rows.append(row)
+        rows.sort(
+            key=lambda row: (row.get("known_at") or "", row.get("object_id") or ""),
+            reverse=True,
+        )
+        return rows[: max(1, min(int(limit), 500))]
+
+    def research_views(
+        self,
+        *,
+        view_type: str | None = None,
+        view_key: str | None = None,
+        as_of: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Latest view per (view_type, view_key) at or before ``as_of``."""
+        cutoff = _ts(as_of) if as_of else None
+        candidates = []
+        for row in self.typed.get("research_view", []):
+            if view_type and row.get("view_type") != view_type:
+                continue
+            if view_key and row.get("view_key") != view_key:
+                continue
+            if cutoff is not None and _ts(row.get("known_at")) > cutoff:
+                continue
+            candidates.append(row)
+        candidates.sort(
+            key=lambda row: (row.get("as_of") or "", row.get("version") or 0),
+            reverse=True,
+        )
+        seen: set[tuple[str | None, str | None]] = set()
+        latest = []
+        for row in candidates:
+            key = (row.get("view_type"), row.get("view_key"))
+            if key in seen:
+                continue
+            seen.add(key)
+            latest.append(row)
+        return latest[: max(1, min(int(limit), 500))]
+
+    def consumptions(
+        self,
+        *,
+        cmb_id: str | None = None,
+        assumption_id: str | None = None,
+        status: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        rows = []
+        for row in self.typed.get("consumption_record", []):
+            if cmb_id and row.get("cmb_id") != cmb_id:
+                continue
+            if assumption_id and row.get("resulting_assumption_id") != assumption_id:
+                continue
+            if status and row.get("status") != status:
+                continue
+            rows.append(row)
+        rows.sort(key=lambda row: row.get("known_at") or "", reverse=True)
+        return rows[: max(1, min(int(limit), 500))]
+
+    def cmb_lineage(self, cmb_id: str, max_depth: int = 10) -> list[dict[str, Any]]:
+        """Traverse CITES and DERIVED_FROM edges from a cognitive block."""
+        adjacency: dict[str, list[tuple[str, str]]] = defaultdict(list)
+        for link in self.links:
+            if link["link_type"] in ("CITES", "DERIVED_FROM"):
+                adjacency[link["from_object_id"]].append(
+                    (link["link_type"], link["to_object_id"])
+                )
+        out: list[dict[str, Any]] = []
+        seen = {cmb_id}
+        queue = [(cmb_id, 0)]
+        while queue:
+            node, depth = queue.pop(0)
+            if depth >= max_depth:
+                continue
+            for link_type, dependency in adjacency.get(node, []):
+                if dependency in seen:
+                    continue
+                seen.add(dependency)
+                out.append(
+                    {
+                        "dependency_id": dependency,
+                        "link_type": link_type,
+                        "depth": depth + 1,
+                        "object_type": self.object_by_id.get(dependency, {}).get(
+                            "object_type"
+                        ),
+                    }
+                )
+                queue.append((dependency, depth + 1))
+        return out
+
+    def federated_cmbs(
+        self,
+        *,
+        requester_role: str,
+        target_roles: list[str] | None = None,
+        statuses: tuple[str, ...] = ("shared", "approved"),
+        topic: str | None = None,
+        driver: str | None = None,
+        as_of: str | None = None,
+        max_results: int = 50,
+    ) -> list[dict[str, Any]]:
+        """Read-only federation over sovereign CMB stores.
+
+        The in-memory store mirrors the eventual federated API: the caller
+        sees producer role, trust tier and evidence depth, and cannot mutate
+        the returned rows.  Access is recorded in ``self.access_log``.
+        """
+        if not hasattr(self, "access_log"):
+            self.access_log = []
+        cutoff = _ts(as_of) if as_of else None
+        targets = set(target_roles) if target_roles else None
+        driver_cmbs: set[str] | None = None
+        if driver:
+            driver_cmbs = {
+                link["from_object_id"]
+                for link in self.links
+                if link["link_type"] == "ABOUT"
+                and (link.get("properties") or {}).get("driver_key") == driver
+            }
+        rows = []
+        for row in self.typed.get("cognitive_block", []):
+            if row.get("status") not in statuses:
+                continue
+            if targets is not None and row.get("producer_role_id") not in targets:
+                continue
+            if topic and row.get("topic") != topic:
+                continue
+            if driver_cmbs is not None and row.get("object_id") not in driver_cmbs:
+                continue
+            if cutoff is not None and _ts(row.get("known_at")) > cutoff:
+                continue
+            role = self.role_by_id.get(row.get("producer_role_id"), {})
+            enriched = dict(row)
+            enriched["producer_role"] = row.get("producer_role_id")
+            enriched["perspective"] = role.get("perspective")
+            enriched["trust_tier"] = row.get("promotion_tier")
+            enriched["evidence_depth"] = (row.get("lineage") or {}).get(
+                "evidence_depth"
+            )
+            rows.append(enriched)
+        rows.sort(
+            key=lambda row: (row.get("known_at") or "", row.get("object_id") or ""),
+            reverse=True,
+        )
+        rows = rows[: max(1, min(int(max_results), 200))]
+        for row in rows:
+            self.access_log.append(
+                {
+                    "requester_role": requester_role,
+                    "target_cmb_id": row["object_id"],
+                    "as_of": as_of,
+                }
+            )
+        return rows
+
+    def research_as_of(self, known_at: str) -> list[dict[str, Any]]:
+        """Latest CMB version per object known at or before ``known_at``."""
+        cutoff = _ts(known_at)
+        current: dict[str, dict[str, Any]] = {}
+        for row in self.typed.get("cognitive_block", []):
+            if _ts(row.get("known_at")) > cutoff:
+                continue
+            existing = current.get(row["object_id"])
+            if existing is None or row["version"] > existing["version"]:
+                current[row["object_id"]] = row
+        return sorted(current.values(), key=lambda row: row["object_id"])
 
     def scenario_rollforward(
         self,

@@ -11,6 +11,7 @@ DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 CATALOG_DIR = DATA_DIR / "catalog"
 EXTRACTED_DIR = DATA_DIR / "extracted"
+RESEARCH_DIR = DATA_DIR / "research"
 OUTPUT_DIR = ROOT / "output"
 
 
@@ -28,6 +29,10 @@ def extracted_dir(code: str) -> Path:
 
 def catalog_path(code: str) -> Path:
     return CATALOG_DIR / f"{code}_filings.json"
+
+
+def research_dir(code: str) -> Path:
+    return RESEARCH_DIR / code
 
 
 def output_dir(code: str, run_id: str) -> Path:

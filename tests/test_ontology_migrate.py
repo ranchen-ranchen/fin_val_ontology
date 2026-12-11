@@ -27,6 +27,13 @@ def test_write_bundle_outputs_all_sections(ontology_bundle, tmp_path):
         "scenarios.jsonl",
         "valuations.jsonl",
         "assumptions.jsonl",
+        "documents.jsonl",
+        "research_roles.jsonl",
+        "research_sessions.jsonl",
+        "cognitive_blocks.jsonl",
+        "research_views.jsonl",
+        "conflicts.jsonl",
+        "consumption_records.jsonl",
         "manifest.json",
         "parity.json",
         "MIGRATION.md",
@@ -35,6 +42,16 @@ def test_write_bundle_outputs_all_sections(ontology_bundle, tmp_path):
     assert result["parity_passed"] is True
     assert result["files"]["facts.jsonl"]["rows"] == 4513
     assert result["files"]["assumptions.jsonl"]["rows"] == 378
+    for name in (
+        "documents.jsonl",
+        "research_roles.jsonl",
+        "research_sessions.jsonl",
+        "cognitive_blocks.jsonl",
+        "research_views.jsonl",
+        "conflicts.jsonl",
+        "consumption_records.jsonl",
+    ):
+        assert result["files"][name]["rows"] == 0
 
 
 def test_manifest_and_parity_are_loadable(ontology_bundle, tmp_path):
@@ -42,7 +59,7 @@ def test_manifest_and_parity_are_loadable(ontology_bundle, tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     parity = json.loads((tmp_path / "parity.json").read_text(encoding="utf-8"))
     assert manifest["company"] == "002594"
-    assert manifest["schema_version"] == "0.3.0"
+    assert manifest["schema_version"] == "0.5.0"
     assert manifest["metric_registry_version"] == 2
     assert manifest["parity"]["passed"] is True
     assert manifest["parity"]["failed_checks"] == []
